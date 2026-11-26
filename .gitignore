@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 本地截图（我用来给你看页面效果，不进仓库）
+/.shots/
