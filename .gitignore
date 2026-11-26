@@ -42,3 +42,9 @@ next-env.d.ts
 
 # 本地截图（我用来给你看页面效果，不进仓库）
 /.shots/
+
+/src/generated/prisma
+
+# SQLite 数据库文件（本地数据，不进仓库）
+/prisma/*.db
+/prisma/*.db-journal

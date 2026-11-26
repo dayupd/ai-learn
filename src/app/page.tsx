@@ -1,38 +1,12 @@
-type Course = {
-  slug: string;
-  title: string;
-  description: string;
-  level: "入门" | "进阶";
-  chapters: number;
-};
+import { prisma } from "@/lib/prisma";
 
-// v0 先把数据写死在代码里，等数据库接上之后，
-// 这个数组会换成从数据库查出来的结果，页面的写法几乎不用改。
-const courses: Course[] = [
-  {
-    slug: "llm-basics",
-    title: "大模型基础",
-    description: "从 token、上下文窗口到采样参数，搞懂你每天在调的到底是什么东西。",
-    level: "入门",
-    chapters: 6,
-  },
-  {
-    slug: "prompt-engineering",
-    title: "提示词工程",
-    description: "不是玄学：用结构、示例和约束，让模型稳定输出你要的结果。",
-    level: "入门",
-    chapters: 5,
-  },
-  {
-    slug: "agent-from-scratch",
-    title: "从零手写 Agent",
-    description: "不依赖任何框架，用两百行 TypeScript 写一个会自己调工具的循环。",
-    level: "进阶",
-    chapters: 8,
-  },
-];
+export default async function Home() {
+  // 这就是"从数据库查数据"。查回来的 courses 是 Course 对象的数组，
+  // 每一门课都有 id / slug / title / description / level / chapters / minutes / createdAt
+  const courses = await prisma.course.findMany({
+    orderBy: { createdAt: "asc" },
+  });
 
-export default function Home() {
   return (
     <div className="mx-auto w-full max-w-5xl px-6 py-14">
       {/* 顶部 */}
@@ -41,7 +15,7 @@ export default function Home() {
           ai-learn
         </span>
         <span className="rounded-full border border-zinc-300 px-3 py-1 text-xs text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
-          v0 · 骨架
+          v0 · 数据库
         </span>
       </header>
 
@@ -72,7 +46,9 @@ export default function Home() {
                 <span className="rounded bg-zinc-100 px-2 py-0.5 dark:bg-zinc-800">
                   {course.level}
                 </span>
-                <span>{course.chapters} 章</span>
+                <span>
+                  {course.chapters} 章 · {course.minutes} 分钟
+                </span>
               </div>
 
               <h3 className="mt-4 text-lg font-semibold group-hover:text-blue-600 dark:group-hover:text-blue-400">
@@ -88,7 +64,7 @@ export default function Home() {
       </section>
 
       <footer className="mt-24 border-t border-zinc-200 pt-6 text-xs text-zinc-400 dark:border-zinc-800">
-        数据暂时写死在 page.tsx 里 · 下一步接数据库
+        数据来自 SQLite（prisma/dev.db） · 共 {courses.length} 门课
       </footer>
     </div>
   );

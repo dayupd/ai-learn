@@ -1,0 +1,25 @@
+// Prisma 的 schema 文件：用一门小语言描述"数据库长什么样"
+// 写完以后跑 prisma migrate，它就会把你的描述变成真实的表
+
+generator client {
+  provider = "prisma-client-js"
+  // 这个 generator 会生成一个"类型安全的数据库客户端"，
+  // 让你用 prisma.course.findMany() 这种 TS 代码操作数据库
+}
+
+datasource db {
+  provider = "sqlite" // 本地开发用 SQLite；上线前改成 "postgresql"
+  url      = env("DATABASE_URL") // 地址放在 .env 里，不写死在代码中
+}
+
+// model = 一张表。一个 model 对应数据库里的一张表
+model Course {
+  id          String   @id @default(cuid()) // 主键，自动生成一个随机字符串
+  slug        String   @unique // 网址里用的短名，必须唯一
+  title       String
+  description String
+  level       String // "入门" / "进阶"；SQLite 不支持枚举，只能存字符串
+  chapters    Int // 章节数（第 3 阶段会换成真正的 Chapter 表）
+  minutes     Int // 预计学时
+  createdAt   DateTime @default(now()) // 创建时间，自动填当前时间
+}
