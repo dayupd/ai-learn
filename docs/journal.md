@@ -87,3 +87,41 @@ pnpm db:seed      # 重新灌数据（会先清空再插入）
 pnpm db:studio    # 打开可视化界面看/改数据 → http://localhost:5555
 pnpm exec prisma migrate dev --name xxx   # 改了 schema 之后建表
 ```
+
+---
+
+## 2026-11-26 深夜 · 第 3 次：换成 MySQL（provider 切换实测）
+
+**起因**：觉得 SQLite“不够主流”，想用 MySQL。提权启动服务成功（UAC 点“是”）。
+
+**实际改动只有 3 处**
+
+| 改什么 | 从 | 到 |
+|---|---|---|
+| `prisma/schema.prisma` 的 provider | `"sqlite"` | `"mysql"` |
+| `.env` 的 DATABASE_URL | `file:./dev.db` | `mysql://root:Root%401234@localhost:3306/ai_learn` |
+| 迁移记录 | SQLite 版 SQL | 删掉重跑，生成 MySQL 版 SQL |
+
+**业务代码 0 改动**（`page.tsx` 里 `prisma.course.findMany()` 一个字没动）。
+这就是 ORM 的核心价值：**换数据库 = 换连接，不换逻辑。**
+
+**两个数据库的 DDL 差异（同一个 model，生成的 SQL 不同）**
+
+```sql
+-- SQLite
+"title" TEXT NOT NULL,
+"createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+
+-- MySQL
+`title` VARCHAR(191) NOT NULL,
+`createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+**⚠️ 记住这个坑**：Prisma 在 MySQL 里默认把 `String` 映射成 **`VARCHAR(191)`**，只有 191 个字符。
+存章节正文（几千字 Markdown）必须写 `@db.LongText`，否则数据会被截断/报错。
+
+**验证方式**：直接用 mysql 命令行 `UPDATE Course SET minutes=888` → 页面立刻显示 888 → 改回 90 → 页面跟着变。
+证明数据链路是「页面 ← Prisma ← MySQL」完整的。
+
+**MySQL 服务的坑**：默认 `StartType=Manual`，重启电脑后不会自启。已设为 `Automatic`。

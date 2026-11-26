@@ -1,5 +1,10 @@
 import { prisma } from "@/lib/prisma";
 
+// Next 16 默认希望每个页面都能"预渲染"（提前生成好 HTML 缓存起来）。
+// 但首页每次都要查数据库拿最新数据，没法预渲染。
+// 这一行就是明确告诉框架："这页允许阻塞渲染，别提示我"。
+export const instant = false;
+
 export default async function Home() {
   // 这就是"从数据库查数据"。查回来的 courses 是 Course 对象的数组，
   // 每一门课都有 id / slug / title / description / level / chapters / minutes / createdAt
