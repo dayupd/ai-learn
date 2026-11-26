@@ -8,7 +8,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite" // 本地开发用 SQLite；上线前改成 "postgresql"
+  provider = "mysql" // 本地 MySQL 8.4；上线时可能换成 "postgresql"
   url      = env("DATABASE_URL") // 地址放在 .env 里，不写死在代码中
 }
 

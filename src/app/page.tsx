@@ -64,7 +64,7 @@ export default async function Home() {
       </section>
 
       <footer className="mt-24 border-t border-zinc-200 pt-6 text-xs text-zinc-400 dark:border-zinc-800">
-        数据来自 SQLite（prisma/dev.db） · 共 {courses.length} 门课
+        数据来自 MySQL（库 ai_learn · 表 Course） · 共 {courses.length} 门课
       </footer>
     </div>
   );

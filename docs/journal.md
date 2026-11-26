@@ -41,3 +41,49 @@ cd E:\ai-learn
 pnpm dev        # 启动开发服务器 → http://localhost:3000
 pnpm build      # 生产构建（上线前用）
 ```
+
+---
+
+## 2026-11-26 晚 · 第 2 次：数据搬进数据库（v0 完成）
+
+**做了什么**
+
+- MySQL 服务起不来（需要管理员权限）→ 改用 **SQLite**，一个文件就是数据库
+- 装 Prisma，定义第一张表 `Course`，跑迁移建库
+- 写 seed 脚本，把 4 门课灌进数据库
+- `page.tsx` 改成 `await prisma.course.findMany()` 从数据库查
+- 验证：直接改数据库里的 `minutes`，页面跟着变（999 → 90）
+
+**踩到的 3 个坑（都是真实工程问题）**
+
+| 坑 | 现象 | 结论 |
+|---|---|---|
+| Prisma 7 需要原生 SQLite 驱动 | `better-sqlite3` 编译失败（缺 node-gyp） | 退回 Prisma 6，自带引擎不用编译。**工具太新反而添乱** |
+| pnpm 12 默认拦截依赖构建脚本 | `ERR_PNPM_IGNORED_BUILDS` | 在 `pnpm-workspace.yaml` 的 `allowBuilds` 里逐个放行 |
+| Next 16 的 `cacheComponents` 与 `export const dynamic` 冲突 | 页面 500 | 删掉 `dynamic`；`next.config.ts` 改动必须重启服务器 |
+
+**关键概念**
+
+```
+代码里写死数据          →  数据放在数据库里
+page.tsx 里一个数组         prisma.course.findMany()
+改内容要改代码、重新部署     改数据库就行，代码不用动
+```
+
+**新增的文件**
+
+| 文件 | 作用 |
+|---|---|
+| `prisma/schema.prisma` | 表的“图纸”：有哪些表、哪些字段、什么类型 |
+| `prisma/migrations/*.sql` | 图纸变成真实表的 SQL 记录（可回放） |
+| `prisma/seed.ts` | 灌初始数据的脚本 |
+| `prisma/dev.db` | 数据库文件本身（已 gitignore） |
+| `src/lib/prisma.ts` | 全局唯一的数据库连接 |
+
+**命令备忘（新增）**
+
+```powershell
+pnpm db:seed      # 重新灌数据（会先清空再插入）
+pnpm db:studio    # 打开可视化界面看/改数据 → http://localhost:5555
+pnpm exec prisma migrate dev --name xxx   # 改了 schema 之后建表
+```
