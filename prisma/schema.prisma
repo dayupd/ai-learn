@@ -18,7 +18,7 @@ model Course {
   slug        String   @unique // 网址里用的短名，必须唯一
   title       String
   description String
-  level       String // "入门" / "进阶"；SQLite 不支持枚举，只能存字符串
+  level       String // "入门" / "进阶"。MySQL 其实支持 Prisma enum，先用字符串，真需要约束时再换
   chapters    Int // 章节数（第 3 阶段会换成真正的 Chapter 表）
   minutes     Int // 预计学时
   createdAt   DateTime @default(now()) // 创建时间，自动填当前时间
