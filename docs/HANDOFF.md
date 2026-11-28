@@ -63,7 +63,7 @@
 | 包管理 | pnpm **12.11.2**（注意：12 默认拦截依赖构建脚本，见 §9） |
 | 编辑器 | VS Code 1.148.0 + 扩展：Tailwind IntelliSense、ESLint、Error Lens；文件夹已 Trust |
 | 数据库 | **MySQL 8.4.9**，服务名 `MySQL84`，已设 `Automatic` 开机自启，当前 Running |
-| DB 账号 | `root` / `Root@1234`，库名 **`ai_learn`** |
+| DB 账号 | 专用账号 `ai_learn_app`（**只对 `ai_learn` 库有权限**），密码只存在于本机 `.env`；root 仅供管理员运维，项目不再使用 |
 | 其他库 | `school_db`、`myschool`（用户自己的学习库，**不要动**） |
 | Docker | 未安装 |
 | 端口 | 网站 `3000`；Prisma Studio `5555` **或 `5556`**（端口会漂，以终端打印为准） |
@@ -264,7 +264,9 @@ pnpm exec prisma generate                 # 重新生成客户端
 pnpm exec tsc --noEmit                    # 类型检查（提交前必跑）
 
 # 直接查库（不用开 GUI）
-& "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe" -u root "-pRoot@1234" `
+# 账号 ai_learn_app；密码从 .env 里复制，回车时粘贴
+# （不要把密码写进命令，会留在 PowerShell 历史里）
+& "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe" -u ai_learn_app -p `
   --default-character-set=utf8mb4 -e "USE ai_learn; SELECT * FROM Course;"
 ```
 

@@ -99,7 +99,7 @@ pnpm exec prisma migrate dev --name xxx   # 改了 schema 之后建表
 | 改什么 | 从 | 到 |
 |---|---|---|
 | `prisma/schema.prisma` 的 provider | `"sqlite"` | `"mysql"` |
-| `.env` 的 DATABASE_URL | `file:./dev.db` | `mysql://root:Root%401234@localhost:3306/ai_learn` |
+| `.env` 的 DATABASE_URL | `file:./dev.db` | `mysql://<专用账号>:<密码>@localhost:3306/ai_learn`（**密码不写进任何文档**） |
 | 迁移记录 | SQLite 版 SQL | 删掉重跑，生成 MySQL 版 SQL |
 
 **业务代码 0 改动**（`page.tsx` 里 `prisma.course.findMany()` 一个字没动）。
