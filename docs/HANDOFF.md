@@ -340,9 +340,11 @@ model Chapter {
 
 | 项 | 值 |
 |---|---|
-| 最后一次会话 | 2026-11-30 · **DeepSeek** · 写文档：新增 §17 三方分工（ChatGPT 加入） |
-| 当前阶段 | 阶段 A（内容地基）未开始；原"阶段 3"已并入 PRODUCT.md 路线图 v3 的 A 阶段 |
-| 下一步 | **Chapter 表 + 外键**（按 PRODUCT.md §8 阶段 A），拆成 3 小步，见回复区 A1 |
+| 最后一次会话 | 2026-11-30 · **DeepSeek** · A 阶段第一课：Chapter 表 + 外键（已迁移 / 已 seed / 页面已验证） |
+| 当前阶段 | **A 阶段 1/3 完成**：数据层好了（4 课 8 章，外键 + 级联删）；剩「动态路由 + 章节页」和「Markdown 渲染」 |
+| 下一步 | **A.2**：`src/app/courses/[slug]/page.tsx` + `notFound()` + 首页卡片包 `<Link>` |
+| 数据库结构 | `Course`（6 字段）+ `Chapter`（含 `courseId` 外键，`onDelete: Cascade`）；旧 `Course.chapters` 已删 |
+| 影子库 | `ai_learn_shadow`（root 建，已授权给 `ai_learn_app`）；`schema.prisma` 里配了 `shadowDatabaseUrl` |
 | 工作区 | 干净 |
 | 提交数 | 见 `git log --oneline`（不再写死数字） |
 | 远程仓库 | **没有**。项目已改用专用账号 `ai_learn_app`。⚠️ 旧的 root 密码仍然有效且已扩散 → 见回复区 B1，等用户自己处理 |

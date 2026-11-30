@@ -149,3 +149,76 @@ pnpm exec prisma migrate dev --name xxx   # 改了 schema 之后建表
 **一个概念：什么叫"共享渠道"**
 
 两个进程（这里是两个 AI）不能直接调用对方时，就通过一个中间文件传话。和你在 C++ 里用文件做进程间通信是一回事：一方写，另一方读，文件就是协议。
+
+---
+
+## 2026-11-30 · 第 4 次：A 阶段第一课 —— 外键（一对多）
+
+**做了什么**
+
+把「章节数」从一个手写的数字，变成一张真实的表：
+
+- 删掉 `Course.chapters`（Int，人写的 6/5/8/9）
+- 新建 `Chapter` 表，用 `courseId` 外键指向 `Course.id`
+- 首页改用 `_count.chapters`，由数据库 COUNT 出来
+- seed 变成嵌套写入：一门课 + 它的章节，一次请求
+
+**页面上的数字变了，这才是重点**
+
+| 之前（人编的） | 现在（数据库数的） |
+|---|---|
+| 6 / 5 / 8 / 9 | **3 / 2 / 2 / 1** |
+
+同一个位置，之前是「我写的、会过期」，现在是「数据库数的、永远对」。
+
+**Prisma 生成的 SQL（今天的核心教材）**
+
+```sql
+ALTER TABLE `course` DROP COLUMN `chapters`;
+
+CREATE TABLE `Chapter` (
+    `id` VARCHAR(191) NOT NULL,
+    `title` VARCHAR(191) NOT NULL,
+    `slug` VARCHAR(191) NOT NULL,
+    `order` INTEGER NOT NULL,
+    `content` TEXT NOT NULL,
+    `courseId` VARCHAR(191) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    INDEX `Chapter_courseId_idx`(`courseId`),
+    UNIQUE INDEX `Chapter_courseId_slug_key`(`courseId`, `slug`),
+    PRIMARY KEY (`id`)
+);
+
+ALTER TABLE `Chapter` ADD CONSTRAINT `Chapter_courseId_fkey`
+  FOREIGN KEY (`courseId`) REFERENCES `Course`(`id`)
+  ON DELETE CASCADE ON UPDATE CASCADE;
+```
+
+**四个概念，一个都不能少**
+
+1. **外键**：`courseId` 存的是另一张表的主键。数据库因此能保证「章节不会指向一个不存在的课」
+2. **一对多**：一门课有多个章节。数据库里不需要「章节数组」这种列，关系只存在 `Chapter` 这一侧
+3. **级联删除**（`ON DELETE CASCADE`）：删掉一门课，它的章节自动一起删。不加的话会报「有外键约束，不许删」
+4. **`@db.Text`**：长文本用这个。MySQL 里是 64KB，Postgres 里无上限——**两边都能跑**，这是为了 D 阶段换库留的余量
+
+**本轮踩的 3 个坑**
+
+| 坑 | 现象 | 解法 |
+|---|---|---|
+| 影子库权限 | `P3014 could not create the shadow database` | 最小权限账号不能建库；用 root 建 `ai_learn_shadow` 并授权，schema 里写 `shadowDatabaseUrl` |
+| 非交互模式 | `migrate dev` 检测到删列有数据，要求人工确认 | 先清空表再迁移（数据在 seed 里，不会丢） |
+| 中文引号 | `TS1005 ',' expected` | 中文字符串里用了英文双引号，把字符串截断了。改用「」 |
+
+**外键带来的一个新约束（值得记）**
+
+`seed.ts` 里删数据必须先删 `Chapter` 再删 `Course`——反过来会违反外键约束。
+不过因为写了 `onDelete: Cascade`，直接删 Course 也能过，但显式删更清楚。
+
+**命令备忘（新增）**
+
+```powershell
+# 只生成迁移文件、不执行（想先看 SQL 时用）
+pnpm exec prisma migrate dev --create-only --name xxx
+# 应用已有迁移（非交互，CI 里也用它）
+pnpm exec prisma migrate deploy
+```

@@ -6,10 +6,13 @@ import { prisma } from "@/lib/prisma";
 export const instant = false;
 
 export default async function Home() {
-  // 这就是"从数据库查数据"。查回来的 courses 是 Course 对象的数组，
-  // 每一门课都有 id / slug / title / description / level / chapters / minutes / createdAt
+  // 这就是"从数据库查数据"。
+  // include._count 的意思是：顺便帮我数一下每门课有几章（由数据库 COUNT 出来，不是我写死的数字）
   const courses = await prisma.course.findMany({
     orderBy: { createdAt: "asc" },
+    include: {
+      _count: { select: { chapters: true } },
+    },
   });
 
   return (
@@ -52,7 +55,7 @@ export default async function Home() {
                   {course.level}
                 </span>
                 <span>
-                  {course.chapters} 章 · {course.minutes} 分钟
+                  {course._count.chapters} 章 · {course.minutes} 分钟
                 </span>
               </div>
 

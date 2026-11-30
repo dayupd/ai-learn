@@ -8,18 +8,49 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql" // 本地 MySQL 8.4；上线时可能换成 "postgresql"
+  provider = "mysql" // A/B/C 阶段用本地 MySQL；D 阶段起换成 Neon Postgres
   url      = env("DATABASE_URL") // 地址放在 .env 里，不写死在代码中
+
+  // 迁移用的"影子库"：Prisma 会在里头排练一遍迁移，确认没问题才动正式库。
+  // 不给它的话，Prisma 会试图现场创建一个数据库，而最小权限账号做不到。
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
 }
+
+// ⚠️ 可移植性规则：不要用 @db.LongText / @db.TinyInt 这类 MySQL 专属类型。
+//    长文本一律用 @db.Text（MySQL 64KB / Postgres 无上限，两边都能跑）。
 
 // model = 一张表。一个 model 对应数据库里的一张表
 model Course {
-  id          String   @id @default(cuid()) // 主键，自动生成一个随机字符串
-  slug        String   @unique // 网址里用的短名，必须唯一
+  id          String    @id @default(cuid()) // 主键
+  slug        String    @unique // 网址里用的短名，必须唯一
   title       String
   description String
-  level       String // "入门" / "进阶"。MySQL 其实支持 Prisma enum，先用字符串，真需要约束时再换
-  chapters    Int // 章节数（第 3 阶段会换成真正的 Chapter 表）
+  level       String // "入门" / "进阶"
   minutes     Int // 预计学时
-  createdAt   DateTime @default(now()) // 创建时间，自动填当前时间
+  createdAt   DateTime  @default(now())
+
+  // ↓ 这不是数据库里的"列"，是"关系"。
+  //   它告诉 Prisma：一门课对应多个 Chapter，查的时候可以一起带出来。
+  //   （数据库里真正的关联在 Chapter.courseId 那一列上）
+  chapters Chapter[]
+}
+
+// 一章。它"属于"某一门课 —— 这就是一对多关系
+model Chapter {
+  id       String @id @default(cuid())
+  title    String
+  slug     String // 章在课内的短名，比如 "what-is-a-token"
+  order    Int // 第几章，用来排序
+  content  String @db.Text // 正文（Markdown），先留空字符串，之后由内容线填
+
+  // ↓ 外键：这一列存的是"我属于哪门课"，值是 Course 表某一行的 id
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  // 同一门课里，章的 slug 不能重复；但不同课之间可以重名
+  @@unique([courseId, slug])
+  // 按 courseId 查章节是最常见的查询（进课程页就要查），加索引
+  @@index([courseId])
 }
