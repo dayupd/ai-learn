@@ -70,12 +70,17 @@ export default async function CoursePage({
         ) : (
           <ol className="mt-6 divide-y divide-zinc-200 border-y border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
             {course.chapters.map((chapter, index) => (
-              <li key={chapter.id} className="flex items-baseline gap-4 py-4">
-                <span className="w-6 shrink-0 font-mono text-sm text-zinc-400">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="flex-1 text-base">{chapter.title}</span>
-                <span className="text-xs text-zinc-400">待开放</span>
+              <li key={chapter.id}>
+                <Link
+                  href={`/courses/${course.slug}/${chapter.slug}`}
+                  className="group flex items-baseline gap-4 py-4 transition-colors hover:text-blue-600 dark:hover:text-blue-400"
+                >
+                  <span className="w-6 shrink-0 font-mono text-sm text-zinc-400">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="flex-1 text-base">{chapter.title}</span>
+                  <span className="text-xs text-zinc-400">阅读 →</span>
+                </Link>
               </li>
             ))}
           </ol>
@@ -83,7 +88,7 @@ export default async function CoursePage({
       </section>
 
       <footer className="mt-16 border-t border-zinc-200 pt-6 text-xs text-zinc-400 dark:border-zinc-800">
-        章节正文页（点进去能读）是下一步 A.3 的事
+        点任意一章开始阅读
       </footer>
     </div>
   );

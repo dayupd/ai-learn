@@ -258,3 +258,35 @@ Page renderCourse(const string& slug);   // 一个函数处理所有课程
 3. `<Link>` 是**客户端跳转**，不会整页刷新；`<a>` 会重新加载整个页面
 
 **验收**：详情页 200 / 不存在的 slug 404 / 首页 200，三条全过。
+
+---
+
+## 2026-12-01 · A 阶段完成：章节正文页 + 内容改为文件驱动
+
+**新增路由**
+
+| 路由 | 说明 |
+|---|---|
+| `/` | 课程列表 |
+| `/courses/[slug]` | 课程目录 |
+| `/courses/[slug]/[chapterSlug]` | 章节正文（两级动态路由） |
+
+**新增能力**
+
+1. **Markdown 渲染**：`react-markdown` + `remark-gfm` + `rehype-highlight`（代码高亮）
+2. **排版样式**：`globals.css` 里新增 `.markdown-body`，补齐标题/列表/表格/引用/代码块
+3. **上一篇 / 下一篇**：靠数组下标算，最后一章给「回到目录」
+4. **自定义 404**：`src/app/not-found.tsx`
+5. **内容改为文件驱动**：`content/<课程>/01-xxx.md`，seed 扫描目录入库
+
+**为什么改成文件驱动**
+
+- Markdown 进 git，改动可追溯
+- 内容线（ChatGPT）只丢文件，不用碰代码
+- 数据库坏了重 seed 就恢复
+
+**踩的坑：BOM 吃掉标题**
+
+PowerShell 写的 .md 文件带 UTF-8 BOM，导致 `^#` 匹配不到第一行，章节标题退化成 slug。
+修复：`readFileSync(...).replace(/^\uFEFF/, "")`，同时清洗了 5 个文件。
+**教训**：以后任何从 Windows 工具生成的文本文件，都要考虑 BOM。
