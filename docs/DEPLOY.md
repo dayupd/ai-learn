@@ -1,190 +1,272 @@
-# 上线部署指南（ai-learn）
+# 上线部署指南（服务器版）
 
-> 目标：让这个站在公网上跑起来，用 `git push` 就能更新。
-> 当前状态：**生产构建已通过**（`pnpm build` 成功），缺的是三个账号。
+> ⚠️ 之前写的 Vercel + Neon 方案**已作废**：
+> `*.vercel.app` 在国内基本打不开，Vercel + 自定义域名也不稳定。
+> 面向国内用户，必须用**能落地在国内/香港的服务器**。
 
 ---
 
-## 0. 为什么是这三个服务
+## 0. 先选服务器
 
-| 服务 | 干什么 | 免费吗 |
+| | 香港轻量 | 国内轻量 |
 |---|---|---|
-| **GitHub** | 存代码，Vercel 从它自动拉取 | 免费 |
-| **Vercel** | 跑网站（Next.js 官方平台，零配置） | 免费档够用 |
-| **Neon** | 云 PostgreSQL 数据库 | 免费档 0.5GB，够用很久 |
+| 国内访问速度 | 30~80ms，够用 | 10~30ms，最快 |
+| 备案 | **不需要** | 用 IP 访问不用；**绑域名必须备案** |
+| 价格 | 约 ¥24/月 | 学生机约 ¥10/月 |
+| 适合 | 现在就上线、发给同学试 | 正式运营、有付费用户后 |
 
-国内直连 Vercel 有时慢，但**能用**。如果以后要面向国内用户加速，再考虑备案 + 国内服务器（那是另一条路，见文末）。
+**推荐路线**：先用香港轻量把站跑起来（今天就能用），等有人愿意付费，再买国内机 + 备案搬过去。
+
+**配置**：2 核 2G 内存、40G 硬盘、带宽 3M 以上。系统选 **Ubuntu 24.04**。
+
+买的时候会让你设 root 密码，记下来。
 
 ---
 
-## 1. GitHub（10 分钟）
+## 1. 连上服务器
 
-1. 打开 https://github.com → 注册（邮箱 + 密码 + 验证）
-2. 右上角 `+` → **New repository**
-   - Repository name：`ai-learn`
-   - 选 **Private**（还没写完，别公开）
-   - **不要**勾 "Add a README"（本地已有内容，勾了会冲突）
-3. 创建后会看到一个空仓库页面，记下 HTTPS 地址：
-   ```
-   https://github.com/你的用户名/ai-learn.git
-   ```
-
-**认证怎么弄（这一步最容易卡）**：
-
-Push 时 Git 会要求用户名密码。**密码要填「Personal Access Token」而不是登录密码**：
-
-1. GitHub → 右上头像 → **Settings** → 左下 **Developer settings**
-2. **Personal access tokens** → **Tokens (classic)** → **Generate new token**
-3. 勾选 **`repo`** 权限，有效期选 90 天
-4. 生成后**立刻复制**（只显示一次），形如 `ghp_xxxxxxxx`
-
-然后在本项目目录执行（把地址和 token 换成自己的）：
+Windows 自带 ssh，在 PowerShell 里：
 
 ```powershell
-cd E:\ai-learn
-git remote add origin https://github.com/你的用户名/ai-learn.git
-git push -u origin main
+ssh root@你的服务器IP
 ```
 
-用户名填 GitHub 用户名，密码填 `ghp_` 开头那串。
-
-> ⚠️ token 等同于密码，**不要贴到任何聊天窗口**（包括我）。粘贴时输错就重新生成一个。
+第一次会问 `yes/no`，输 `yes`，然后输密码（输入时屏幕不显示，正常）。
 
 ---
 
-## 2. Neon 数据库（5 分钟）
+## 2. 装环境（复制粘贴，一条一条来）
 
-1. 打开 https://neon.tech → 用 GitHub 账号登录（最省事）
-2. 创建项目：Project name 填 `ai-learn`，Region 选 **Singapore**（离国内最近）
-3. 创建后进入 **Connection Details**，你会看到两种连接串：
+```bash
+# 更新系统
+apt update && apt upgrade -y
 
-| 类型 | 特征 | 用途 |
-|---|---|---|
-| **Pooled** | 主机名带 `-pooler` | 网站运行时用 |
-| **Direct** | 主机名不带 `-pooler` | 跑数据库迁移用 |
+# Node.js 22（Next 16 需要 20+）
+curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+apt install -y nodejs
 
-4. 两条都复制下来，形如：
-   ```
-   postgresql://user:pass@ep-xxx-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require
-   ```
+# pnpm
+npm install -g pnpm
 
-> ⚠️ 为什么必须用 pooled：Vercel 是 serverless，每个请求可能开一个新连接。
-> 不用池化连接，几十个并发就能把数据库连接数打满。
-> 迁移则必须用 direct（池化连接不支持 DDL 事务）。
+# MySQL
+apt install -y mysql-server
+systemctl enable mysql && systemctl start mysql
 
----
+# Nginx（做反向代理，把 80 端口转到 3000）
+apt install -y nginx
+systemctl enable nginx
 
-## 3. 切换到 Postgres（我来做，你只需给连接串）
+# git
+apt install -y git
 
-现在项目用的是 MySQL，provider 写死在 `prisma/schema.prisma` 里，所以要切一次：
-
-1. `provider = "mysql"` → `"postgresql"`
-2. `.env` 的 `DATABASE_URL` 换成 **Pooled**
-3. 新增 `DIRECT_URL` = **Direct**（迁移用）
-4. `schema.prisma` 里 `shadowDatabaseUrl` 改成 `env("DIRECT_URL")` 或删掉（Neon 允许自动建影子库）
-5. 删掉旧的 MySQL 迁移记录，重新生成一份 Postgres 的
-6. `prisma migrate dev` + `pnpm db:seed`
-
-**这一步之后本地开发也连 Neon**（需要联网）。好处是本地和线上同构，不会出现"本地好使线上崩"。
-
----
-
-## 4. Vercel（5 分钟）
-
-1. https://vercel.com → **Continue with GitHub** 登录
-2. **Add New → Project** → 选 `ai-learn` 仓库 → **Import**
-3. Framework 会自动识别成 Next.js，**不要改构建命令**（`package.json` 里已配好 `prisma generate && next build`）
-4. 展开 **Environment Variables**，逐个添加：
-
-| 变量 | 值 |
-|---|---|
-| `DATABASE_URL` | Neon 的 **Pooled** 连接串 |
-| `DIRECT_URL` | Neon 的 **Direct** 连接串 |
-| `DEEPSEEK_API_KEY` | 你的 `sk-...` |
-| `AI_BASE_URL` | `https://api.deepseek.com` |
-| `AI_MODEL` | `deepseek-chat` |
-| `AI_DAILY_LIMIT` | `10` |
-
-5. 点 **Deploy**，等 1~2 分钟
-
----
-
-## 5. 首次建表和灌数据（在我这边执行一次）
-
-线上库是空的，要跑一次迁移 + seed：
-
-```powershell
-cd E:\ai-learn
-# .env 已经指向 Neon，直接跑
-pnpm db:deploy     # = prisma migrate deploy（非交互，适合线上）
-pnpm db:seed       # 灌 4 门课 8 章 9 题
-```
-
-> ⚠️ `db:seed` 会先清空再插入。**上线后有了真实用户数据就绝对不能再跑**，否则会删掉用户的答题记录
-> （用户表不受影响，但课程会被重建、章节 id 会变）。
-
----
-
-## 6. 上线验收清单
-
-打开 Vercel 给的域名（形如 `https://ai-learn-xxx.vercel.app`），逐项确认：
-
-- [ ] 首页能看到 4 门课程，章节数正确（3/2/2/1）
-- [ ] 点进去能读章节正文，代码高亮正常
-- [ ] 能注册新账号
-- [ ] 能登录，顶栏显示昵称
-- [ ] 能做练习题，答完显示对错和讲解
-- [ ] `/me` 有学习数据
-- [ ] `/review` 错题本正常
-- [ ] 能向 AI 助教提问，回答是流式的
-- [ ] 访问不存在的地址显示自定义 404
-
----
-
-## 7. 以后怎么更新
-
-```powershell
-cd E:\ai-learn
-git add -A
-git commit -m "改了什么"
-git push
-```
-
-Vercel 会自动重新部署，大约 1 分钟。**不需要手动操作 Vercel**。
-
-如果改了 `schema.prisma`，还要多跑一步（本地即可，会作用到 Neon）：
-
-```powershell
-pnpm exec prisma migrate dev --name 改了什么
+# 确认版本
+node -v && pnpm -v && mysql --version
 ```
 
 ---
 
-## 8. 常见坑
+## 3. 建数据库
+
+```bash
+mysql -u root
+```
+
+进去后执行（把密码换成你自己的，记下来）：
+
+```sql
+CREATE DATABASE ai_learn CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'ai_learn_app'@'localhost' IDENTIFIED BY '换成你的强密码';
+GRANT ALL PRIVILEGES ON ai_learn.* TO 'ai_learn_app'@'localhost';
+FLUSH PRIVILEGES;
+EXIT;
+```
+
+> 为什么不用 root 跑网站：最小权限原则。这个账号只能碰 `ai_learn` 这一个库。
+
+---
+
+## 4. 拉代码
+
+仓库是私有的，服务器上要先能读。**最简单**：把 GitHub 仓库临时改成 **Public**
+（代码里没有密钥，`.env` 从未提交过），拉完再改回 Private 也行（但以后 `git pull` 会失败）。
+
+```bash
+mkdir -p /var/www && cd /var/www
+git clone https://github.com/dayupd/ai-learn.git
+cd ai-learn
+```
+
+> 想保持私有：在本机生成部署密钥，把公钥加到仓库的 Deploy keys（只读）。
+> 命令：`ssh-keygen -t ed25519 -C "deploy"` 然后 `cat ~/.ssh/id_ed25519.pub`。
+
+---
+
+## 5. 配置环境变量
+
+```bash
+cd /var/www/ai-learn
+nano .env
+```
+
+粘贴以下内容（按你的实际值改）：
+
+```bash
+DATABASE_URL=mysql://ai_learn_app:你的数据库密码@localhost:3306/ai_learn
+SHADOW_DATABASE_URL=mysql://ai_learn_app:你的数据库密码@localhost:3306/ai_learn_shadow
+
+DEEPSEEK_API_KEY=sk-你的key
+AI_BASE_URL=https://api.deepseek.com
+AI_MODEL=deepseek-chat
+AI_DAILY_LIMIT=10
+
+# 还没有 HTTPS（用 IP 访问）时必须设 false，否则登录 cookie 存不下来
+COOKIE_SECURE=false
+```
+
+保存：`Ctrl+O` → 回车 → `Ctrl+X`。
+
+> 影子库：`prisma migrate dev` 需要它。服务器上只用 `migrate deploy`，可以暂时不建。
+
+---
+
+## 6. 首次部署
+
+```bash
+cd /var/www/ai-learn
+pnpm install
+pnpm exec prisma migrate deploy   # 建表
+pnpm db:seed                      # 灌 4 门课 8 章 9 题
+pnpm build                        # 生产构建
+```
+
+---
+
+## 7. 用 PM2 常驻
+
+`pnpm start` 一关终端就停。PM2 让它后台常驻、开机自启、崩溃自动重启。
+
+```bash
+npm install -g pm2
+pm2 start "pnpm start" --name ai-learn
+pm2 save
+pm2 startup     # 按提示复制粘贴它打印的那条命令
+```
+
+常用命令：
+
+```bash
+pm2 status          # 看状态
+pm2 logs ai-learn   # 看日志（排错第一步）
+pm2 restart ai-learn
+```
+
+---
+
+## 8. Nginx 反向代理
+
+让 80 端口对外，转发到本机 3000。
+
+```bash
+nano /etc/nginx/sites-available/ai-learn
+```
+
+粘贴：
+
+```nginx
+server {
+    listen 80;
+    server_name _;                 # 有域名就填域名
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+
+        # AI 助教是流式的，这两行必须有，否则回答会攒成一坨才出来
+        proxy_buffering off;
+        proxy_read_timeout 300s;
+    }
+}
+```
+
+启用并重载：
+
+```bash
+ln -s /etc/nginx/sites-available/ai-learn /etc/nginx/sites-enabled/
+rm -f /etc/nginx/sites-enabled/default
+nginx -t && systemctl reload nginx
+```
+
+现在浏览器打开 `http://你的服务器IP` 就能访问了。
+
+**注意**：用 IP + HTTP 访问时，`.env` 里必须是 `COOKIE_SECURE=false`，否则登录后 cookie 存不下来。
+
+---
+
+## 9. 域名 + HTTPS（可选，但建议做）
+
+1. 买个域名（阿里云/腾讯云，`.com` 约 ¥60/年；`.top` 更便宜）
+2. 解析：加一条 A 记录指向服务器 IP
+3. 装证书（Let's Encrypt 免费）：
+
+```bash
+apt install -y certbot python3-certbot-nginx
+certbot --nginx -d 你的域名.com
+```
+
+certbot 会自动改 Nginx 配置并加上 HTTPS 跳转。之后把 `.env` 里的 `COOKIE_SECURE` 改成 `true`，然后 `pm2 restart ai-learn`。
+
+> **备案**：如果服务器在国内，域名必须备案才能用（个人备案免费，需身份证，约 1~3 周）。
+> 香港服务器不需要备案。
+
+---
+
+## 10. 以后怎么更新
+
+在服务器上：
+
+```bash
+cd /var/www/ai-learn
+git pull
+pnpm install        # 依赖有变化时
+pnpm build
+pm2 restart ai-learn
+```
+
+如果改了数据库结构（`schema.prisma`），中间多一步：
+
+```bash
+pnpm exec prisma migrate deploy
+```
+
+---
+
+## 11. 上线验收清单
+
+- [ ] `http://IP` 打开正常，4 门课显示 3/2/2/1 章
+- [ ] 能读章节正文，代码高亮正常
+- [ ] 能注册、登录，顶栏显示昵称
+- [ ] 登录后刷新页面**还是登录状态**（验证 cookie 生效）
+- [ ] 能做练习题，答完有对错和讲解
+- [ ] `/me` 有学习数据，`/review` 有错题本
+- [ ] AI 助教能流式回答
+- [ ] 访问不存在的地址返回 404
+
+---
+
+## 12. 常见问题
 
 | 现象 | 原因 | 解法 |
 |---|---|---|
-| 构建失败 `Prisma Client not generated` | 没跑 `prisma generate` | 已在 `build` 和 `postinstall` 里配好 |
-| 运行时 `Too many connections` | 用了 direct 连接串 | 换成 pooled，并加 `?pgbouncer=true&connection_limit=1` |
-| 迁移报 "cannot run inside a transaction" | 用了 pooled 连接串跑迁移 | 迁移要用 direct |
-| 页面 500，日志里有 `SSL required` | 连接串缺参数 | 末尾加 `?sslmode=require` |
-| 中文乱码 | 库的编码 | Neon 默认 UTF-8，不用管 |
-| 改了 `.env` 没生效 | 环境变量在构建时注入 | Vercel 上改完要 **Redeploy** |
-
----
-
-## 9. 上线前必须做的三件事（安全）
-
-1. **删掉开发用账号** `demo@ai-learn.test`（数据库里执行 `DELETE FROM "User" WHERE email='demo@ai-learn.test'`）
-2. **确认 `.env` 没有进仓库**：`git ls-files | Select-String "\.env$"` 应该没有输出
-3. **GitHub 仓库设成 Private**（除非你确定要开源）
-
----
-
-## 10. 以后想搬到国内服务器（可选）
-
-需要：一台云服务器（阿里云/腾讯云，学生机很便宜）+ 域名 + **ICP 备案**（国内必须，约 2 周）。
-技术上是：服务器装 Node + PM2 + Nginx，代码 `git pull` 后 `pnpm build && pm2 restart`。
-数据库可以继续用 Neon（跨境访问，稍慢）或买云数据库。
-
-**这不是必须的**，先用 Vercel 跑起来验证价值，有真实用户了再考虑。
+| 打开是 Nginx 欢迎页 | 默认站点没删 | `rm /etc/nginx/sites-enabled/default` 后 reload |
+| 502 Bad Gateway | Node 没跑起来 | `pm2 logs ai-learn` 看报错 |
+| 登录后又变未登录 | cookie 的 Secure 标记 | `.env` 设 `COOKIE_SECURE=false`，重启 |
+| AI 回答不出字，最后一次性蹦出来 | Nginx 缓冲 | 确认 `proxy_buffering off;` |
+| `pnpm build` 内存不足（2G 机器） | Node 默认堆太大 | 加 swap，或 `NODE_OPTIONS=--max-old-space-size=1024 pnpm build` |
+| 数据库连不上 | 密码/库名错 | `mysql -u ai_learn_app -p` 手动试 |
+| 服务器重启后网站没了 | PM2 没设开机自启 | `pm2 startup` + `pm2 save` |

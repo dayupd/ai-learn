@@ -22,12 +22,19 @@ export async function createSession(userId: string): Promise<void> {
 
   await prisma.session.create({ data: { token, userId, expiresAt } });
 
+  // secure=true 时浏览器只在 HTTPS 下保存这个 cookie。
+  // 部署早期常用「IP + HTTP」访问（还没配域名和证书），那时必须设 COOKIE_SECURE=false，
+  // 否则登录成功但 cookie 存不下来，表现为「登录后又变回未登录」。
+  const secureCookie =
+    (process.env.COOKIE_SECURE ??
+      (process.env.NODE_ENV === "production" ? "true" : "false")) === "true";
+
   const jar = await cookies();
   jar.set(SESSION_COOKIE, token, {
     httpOnly: true, // JS 读不到，防 XSS 偷 token
     sameSite: "lax", // 防 CSRF，同时不影响从外站点点链接进来
     path: "/",
-    secure: process.env.NODE_ENV === "production", // 线上只走 HTTPS
+    secure: secureCookie,
     expires: expiresAt,
   });
 }
