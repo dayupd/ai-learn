@@ -222,3 +222,39 @@ pnpm exec prisma migrate dev --create-only --name xxx
 # 应用已有迁移（非交互，CI 里也用它）
 pnpm exec prisma migrate deploy
 ```
+
+---
+
+## 2026-12-01 · A 阶段第二步：动态路由（课程详情页）
+
+**做了什么**
+
+- 新建 `src/app/courses/[slug]/page.tsx`：一个文件处理所有课程
+- 首页卡片包上 `<Link>`，点进去能跳转
+- 查不到课程时 `notFound()` → 真 404（不是空页面）
+
+**核心概念：文件夹名就是 URL 变量**
+
+```
+src/app/courses/[slug]/page.tsx
+                    └─ 方括号 = 这一段是变量
+
+/courses/llm-basics        → slug = "llm-basics"
+/courses/cpp-basics        → slug = "cpp-basics"
+/courses/不存在            → 查不到 → 404
+```
+
+C++ 类比：一个模板函数，参数由 URL 提供。
+
+```cpp
+// C++ 里你会写
+Page renderCourse(const string& slug);   // 一个函数处理所有课程
+```
+
+**三个细节**
+
+1. `params` 是 **Promise**，必须 `await`（Next 15 起的变化）
+2. `findUnique` + `include.chapters` 一次查出课程和它的章节，`orderBy: { order: "asc" }` 排序
+3. `<Link>` 是**客户端跳转**，不会整页刷新；`<a>` 会重新加载整个页面
+
+**验收**：详情页 200 / 不存在的 slug 404 / 首页 200，三条全过。

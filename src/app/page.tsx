@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 
 // Next 16 默认希望每个页面都能"预渲染"（提前生成好 HTML 缓存起来）。
@@ -46,10 +47,12 @@ export default async function Home() {
 
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {courses.map((course) => (
-            <article
+            <Link
               key={course.slug}
-              className="group flex flex-col rounded-xl border border-zinc-200 bg-white p-6 transition-colors hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600"
+              href={`/courses/${course.slug}`}
+              className="block"
             >
+              <article className="group flex h-full flex-col rounded-xl border border-zinc-200 bg-white p-6 transition-colors hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600">
               <div className="flex items-center gap-2 text-xs text-zinc-500">
                 <span className="rounded bg-zinc-100 px-2 py-0.5 dark:bg-zinc-800">
                   {course.level}
@@ -66,7 +69,8 @@ export default async function Home() {
               <p className="mt-2 flex-1 text-sm leading-6 text-zinc-600 dark:text-zinc-400">
                 {course.description}
               </p>
-            </article>
+              </article>
+            </Link>
           ))}
         </div>
       </section>
