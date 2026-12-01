@@ -35,6 +35,20 @@ apt-get update -y
 apt-get upgrade -y
 apt-get install -y curl ca-certificates gnupg git ufw
 
+# 2G 内存的机器跑 next build 会 OOM，先加 2G swap
+green "1/7 配置 2G swap（2G 内存构建必需）"
+if ! swapon --show | grep -q '/swapfile'; then
+  fallocate -l 2G /swapfile || dd if=/dev/zero of=/swapfile bs=1M count=2048
+  chmod 600 /swapfile
+  mkswap /swapfile
+  swapon /swapfile
+  grep -q '/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  echo "swap 已启用"
+else
+  echo "swap 已存在"
+fi
+free -h
+
 green "1/7 安装 Node.js 22"
 if ! command -v node >/dev/null 2>&1; then
   curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
@@ -113,8 +127,26 @@ NODE_OPTIONS="--max-old-space-size=1024" pnpm build
 # ---------------------------------------------------------------- 6. PM2
 green "6/7 用 PM2 常驻"
 command -v pm2 >/dev/null 2>&1 || npm install -g pm2
+
+# 用 ecosystem 文件而不是 `pm2 start "pnpm start"`：
+# 后者会把整串当成脚本名，在服务器上大概率启动失败。
+cat > "${APP_DIR}/ecosystem.config.cjs" <<PM2CFG
+module.exports = {
+  apps: [
+    {
+      name: "ai-learn",
+      cwd: "${APP_DIR}",
+      script: "node_modules/next/dist/bin/next",
+      args: "start -p 3000",
+      env: { NODE_ENV: "production" },
+      max_memory_restart: "600M",
+    },
+  ],
+};
+PM2CFG
+
 pm2 delete ai-learn >/dev/null 2>&1 || true
-pm2 start "pnpm start" --name ai-learn --cwd "${APP_DIR}"
+pm2 start "${APP_DIR}/ecosystem.config.cjs"
 pm2 save
 pm2 startup systemd -u root --hp /root >/dev/null 2>&1 || true
 
@@ -154,9 +186,14 @@ ufw allow 443 >/dev/null 2>&1 || true
 
 IP="$(curl -s --max-time 5 https://api.ipify.org || echo '你的服务器IP')"
 
+# 自检：本机能不能打开首页
+sleep 5
+LOCAL_CODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 http://127.0.0.1:3000/ || echo '000')"
+
 printf "\n\033[32m========================================\033[0m\n"
 printf "\033[32m 部署完成\033[0m\n"
 printf "\033[32m========================================\033[0m\n"
+printf " 本机自检状态码：%s （200 才算成功）\n" "${LOCAL_CODE}"
 printf " 访问地址：http://%s\n" "${IP}"
 printf " 数据库密码（务必保存）：%s\n" "${DB_PASS}"
 printf " 数据库密码也写在：%s/.env\n" "${APP_DIR}"
