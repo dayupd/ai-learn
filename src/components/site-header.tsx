@@ -27,6 +27,12 @@ export default async function SiteHeader() {
           {user ? (
             <>
               <Link
+                href="/review"
+                className="text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+              >
+                错题本
+              </Link>
+              <Link
                 href="/me"
                 className="text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
               >
