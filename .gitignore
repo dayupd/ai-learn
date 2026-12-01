@@ -53,3 +53,6 @@ next-env.d.ts
 
 # 测试时 curl 留下的 cookie 文件（含会话 token，绝不能进仓库）
 cookies*.txt
+
+# Neon 连接串（含密码）
+.env.neon
