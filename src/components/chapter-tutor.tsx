@@ -98,9 +98,9 @@ export default function ChapterTutor({
         <h2 className="text-sm font-semibold tracking-wider text-zinc-500 uppercase">
           问助教
         </h2>
-        <span className="text-xs text-zinc-400">
-          今日剩余 {remaining} 次
-        </span>
+        {enabled ? (
+          <span className="text-xs text-zinc-400">今日剩余 {remaining} 次</span>
+        ) : null}
       </div>
 
       <p className="mt-2 text-xs text-zinc-400">

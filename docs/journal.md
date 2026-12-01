@@ -385,3 +385,55 @@ exercises.json 结构：
 
 列出"最近一次仍然答错"的题，答对后自动消失。同一题的历史全在 `Attempt` 表里，
 用"按时间倒序 + 每道题取第一条"算出来，不额外存状态。
+
+---
+
+## 2026-12-01 · D 阶段：AI 助教（DeepSeek 流式）
+
+**新增**
+
+| 文件 | 作用 |
+|---|---|
+| `src/lib/ai.ts` | 唯一的"知道用哪个模型"的地方；额度计算；prompt 组装 |
+| `src/app/api/chat/route.ts` | POST 接口：鉴权 → 校验章节 → 扣额度 → 转发流 |
+| `src/components/chapter-tutor.tsx` | 客户端组件：输入框 + 流式渲染 |
+| `scripts/mock-ai.mjs` | **本地假模型服务器**，没有 key 也能测流式 |
+| `.env.example` | 环境变量模板（真实 .env 永不进仓库） |
+| `AiUsage` 表 | 按天聚合的额度记录 |
+
+**为什么不把章节正文交给前端再传回来**
+
+路由里按 slug 从数据库取章节内容。如果信任前端传来的正文，
+用户就能让模型读任意内容——等于白送一个通用 ChatGPT。
+
+**额度设计**
+
+- `AiUsage(userId, date, requestCount)`，date 是 `"YYYY-MM-DD"` 字符串
+- 写入用 `upsert + increment`，并发也不会少算
+- 默认每人每天 10 次（`AI_DAILY_LIMIT`）
+
+**流式转发的实现**
+
+上游是 SSE（`data: {...}\n\n`），我把它转成**纯文本流**给浏览器：
+前端的 `reader.read()` 拿到一块就追加一块，代码简单很多。
+注意要处理"半个 JSON 跨包"的情况——缓冲区按 `\n\n` 切，切不开的留到下一轮。
+
+**实测（用假模型服务器，不花真钱）**
+
+| 场景 | 结果 |
+|---|---|
+| 未登录 | 401 `请先登录再提问` |
+| 已登录、未配 key | 503 `助教还没配置 API Key...` |
+| 正常调用 | 200，分片被正确拼成整句 |
+| 连打 11 次 | 第 10 次被拦：`今天的 10 次额度用完了，明天再来` |
+
+**又踩了同一个坑**
+
+route handler 里写 `export const dynamic = "force-dynamic"` → 和 `cacheComponents` 冲突，整个接口 500。
+**这条要记住：本项目任何地方都不能写 `export const dynamic`**，动态页面用 `export const instant = false`，
+route handler 本身就不用声明（POST 天然动态）。
+
+**测试脚本的坑（第二次）**
+
+`curl -d '{"a":"b"}'` 在 PowerShell 里会被参数解析搞坏，导致服务端 JSON 解析失败。
+可靠写法：把 JSON 写进文件，用 `--data-binary "@body.json"`。
