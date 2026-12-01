@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 
 // 和首页一样：这页每次都要查数据库，明确告诉 Next"允许阻塞渲染"
-export const instant = false;
+export const dynamic = "force-dynamic";
 
 // ★ 动态路由的关键：文件夹名带方括号 [slug]，URL 里那一段就会当成参数传进来
 //

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { registerAction } from "@/lib/auth-actions";
 
-export const instant = false;
+export const dynamic = "force-dynamic";
 
 export default async function RegisterPage({
   searchParams,

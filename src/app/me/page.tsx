@@ -4,7 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { logoutAction } from "@/lib/auth-actions";
 import { prisma } from "@/lib/prisma";
 
-export const instant = false;
+export const dynamic = "force-dynamic";
 
 export default async function MePage() {
   const user = await getCurrentUser();

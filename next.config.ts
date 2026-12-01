@@ -1,9 +1,19 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  /*
+    这里之前开着 `cacheComponents: true`（create-next-app 的默认值），
+    但它带来一串副作用，对这个站不划算：
+      1. 任何页面都不能写 `export const dynamic = "force-dynamic"`（会 500）
+      2. 外壳先以 200 流式发出，之后的 redirect() / notFound() 改不了状态码
+         → /me 未登录返回 200 而不是 307
+         → 不存在的课程返回 200 而不是 404（内容站的硬伤：搜索引擎会收录）
+      3. 每个动态页面都要额外声明 `export const instant = false`
+
+    关掉之后回到经典模式：所有读数据库 / 读 cookie 的页面显式声明 force-dynamic，
+    状态码就恢复正常。本站没有需要静态缓存的公开页面，所以没有损失。
+  */
+  cacheComponents: false,
   // 允许用 127.0.0.1 访问（否则开发时会报跨域警告）
   allowedDevOrigins: ["127.0.0.1"],
   turbopack: {

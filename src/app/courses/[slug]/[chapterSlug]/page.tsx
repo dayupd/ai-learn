@@ -10,7 +10,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getQuota, isAiConfigured } from "@/lib/ai";
 import { prisma } from "@/lib/prisma";
 
-export const instant = false;
+export const dynamic = "force-dynamic";
 
 // 两级动态路由：/courses/[slug]/[chapterSlug]
 // 例：/courses/llm-basics/what-is-a-token

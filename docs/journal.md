@@ -437,3 +437,46 @@ route handler 本身就不用声明（POST 天然动态）。
 
 `curl -d '{"a":"b"}'` 在 PowerShell 里会被参数解析搞坏，导致服务端 JSON 解析失败。
 可靠写法：把 JSON 写进文件，用 `--data-binary "@body.json"`。
+
+---
+
+## 2026-12-01 · G 阶段（上）：生产构建打通 + 关闭 cacheComponents
+
+**做了什么**
+
+1. `pnpm build` 从失败修到通过：404 页无法预渲染 → 把顶栏用 `<Suspense>` 包起来流式化
+2. `package.json`：`build` 加 `prisma generate`，并加 `postinstall`（Vercel 构建必需）
+3. **关闭 `cacheComponents`** —— 这是本轮最重要的决定
+
+**为什么关掉 cacheComponents**
+
+开着它的时候，生产模式出现两个错误行为：
+
+| 路由 | 期望 | 实际 |
+|---|---|---|
+| `/me` 未登录 | 307 跳登录 | **200**（然后 JS 端跳转） |
+| `/courses/不存在的课` | 404 | **200 + 404 页面内容** |
+
+原因：cacheComponents 走 PPR，外壳先以 200 流式发出，之后的 `redirect()` / `notFound()`
+都改不了已经发出的状态码。
+
+**对内容站来说 404 返回 200 是硬伤**：搜索引擎会把不存在的课页当有效页收录。
+所以宁可放弃 PPR 的边角收益，换回正确的 HTTP 语义。
+
+关掉之后要连带改：7 个页面里的 `export const instant = false`
+→ 改回经典写法 `export const dynamic = "force-dynamic"`。
+
+**生产模式实测（`pnpm build` + `pnpm start`）**
+
+| 检查项 | 结果 |
+|---|---|
+| 首页 / 课程页 / 章节页 / 登录页 | 200 |
+| `/me`、`/review` 未登录 | **307** |
+| 课程 404、章节 404、未知页面 | **404** |
+| 登录（生产模式）| 303 + `Set-Cookie: ...; Secure; HttpOnly; SameSite=lax` |
+| 带 token 访问 `/me` | 200，昵称与学习数据都在 |
+| 章节页登录态 | 显示「提交答案」 |
+
+**新增文档**：`docs/DEPLOY.md`（GitHub / Neon / Vercel 三件套的完整步骤，含 PAT 认证怎么弄）
+
+**下一步阻塞点**：需要用户注册 GitHub + Neon + Vercel 三个账号，AI 无法代办。
