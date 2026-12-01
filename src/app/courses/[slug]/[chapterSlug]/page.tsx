@@ -4,6 +4,8 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import "highlight.js/styles/github-dark.css";
+import ExerciseList from "@/components/exercise-list";
+import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export const instant = false;
@@ -38,6 +40,32 @@ export default async function ChapterPage({
   // 正文第一行是 "# 章节标题"，而标题已经在上面的 header 里显示了，
   // 这里把它去掉，避免同一个标题出现两次
   const body = chapter.content.replace(/^\s*#\s+.*\r?\n/, "").trimStart();
+
+  // 练习题 + 当前用户每道题的"最近一次作答"
+  const user = await getCurrentUser();
+
+  const exercises = await prisma.exercise.findMany({
+    where: { chapterId: chapter.id },
+    orderBy: { order: "asc" },
+  });
+
+  const attempts =
+    user && exercises.length > 0
+      ? await prisma.attempt.findMany({
+          where: {
+            userId: user.id,
+            exerciseId: { in: exercises.map((exercise) => exercise.id) },
+          },
+          orderBy: { createdAt: "desc" },
+        })
+      : [];
+
+  const latestAttempts = new Map<string, (typeof attempts)[number]>();
+  for (const attempt of attempts) {
+    if (!latestAttempts.has(attempt.exerciseId)) {
+      latestAttempts.set(attempt.exerciseId, attempt);
+    }
+  }
 
   return (
     <div className="mx-auto w-full max-w-3xl px-6 py-14">
@@ -74,6 +102,19 @@ export default async function ChapterPage({
           {body}
         </ReactMarkdown>
       </article>
+
+      {/* 练习 */}
+      <section className="mt-16">
+        <h2 className="text-sm font-semibold tracking-wider text-zinc-500 uppercase">
+          练习
+        </h2>
+        <ExerciseList
+          exercises={exercises}
+          latestAttempts={latestAttempts}
+          isLoggedIn={Boolean(user)}
+          backTo={`/courses/${course.slug}/${chapter.slug}`}
+        />
+      </section>
 
       {/* 上一篇 / 下一篇 */}
       <nav className="mt-16 grid gap-4 border-t border-zinc-200 pt-8 sm:grid-cols-2 dark:border-zinc-800">

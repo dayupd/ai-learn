@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { logoutAction } from "@/lib/auth-actions";
+import { prisma } from "@/lib/prisma";
 
 export const instant = false;
 
@@ -10,6 +11,38 @@ export default async function MePage() {
   // URL 里的中文必须编码，否则塞进 Location 响应头会报
   // "Invalid character in header content"
   if (!user) redirect(`/login?error=${encodeURIComponent("请先登录")}`);
+
+  // 学习数据：全部由 Attempt 表算出来，不额外存"统计字段"
+  const attempts = await prisma.attempt.findMany({
+    where: { userId: user.id },
+    select: { exerciseId: true, isCorrect: true },
+  });
+
+  const answered = new Set(attempts.map((attempt) => attempt.exerciseId));
+  const correct = new Set(
+    attempts.filter((attempt) => attempt.isCorrect).map((attempt) => attempt.exerciseId),
+  );
+
+  // "已掌握" = 这一章的每道题都答对过至少一次
+  const chapters = await prisma.chapter.findMany({
+    select: { id: true, exercises: { select: { id: true } } },
+  });
+  const chaptersWithExercises = chapters.filter((chapter) => chapter.exercises.length > 0);
+  const masteredChapters = chaptersWithExercises.filter((chapter) =>
+    chapter.exercises.every((exercise) => correct.has(exercise.id)),
+  ).length;
+
+  const accuracy =
+    attempts.length > 0
+      ? Math.round((attempts.filter((attempt) => attempt.isCorrect).length / attempts.length) * 100)
+      : 0;
+
+  const stats = [
+    { label: "做过题目", value: `${answered.size} 道` },
+    { label: "作答次数", value: `${attempts.length} 次` },
+    { label: "正确率", value: `${accuracy}%` },
+    { label: "已掌握章节", value: `${masteredChapters} / ${chaptersWithExercises.length}` },
+  ];
 
   return (
     <div className="mx-auto w-full max-w-2xl px-6 py-16">
@@ -32,14 +65,33 @@ export default async function MePage() {
         </dl>
       </div>
 
-      {/* 学习进度、错题本会在这里展开（C 阶段） */}
-      <div className="mt-6 rounded-xl border border-dashed border-zinc-300 p-6 text-sm text-zinc-500 dark:border-zinc-700">
-        学习进度和错题本正在建设中。现在可以先
+      <section className="mt-10">
+        <h2 className="text-sm font-semibold tracking-wider text-zinc-500 uppercase">
+          学习数据
+        </h2>
+        <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {stats.map((stat) => (
+            <div
+              key={stat.label}
+              className="rounded-xl border border-zinc-200 p-4 text-center dark:border-zinc-800"
+            >
+              <p className="text-xl font-semibold">{stat.value}</p>
+              <p className="mt-1 text-xs text-zinc-500">{stat.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <p className="mt-8 text-sm text-zinc-500">
+        继续学习：
         <Link href="/courses/llm-basics" className="mx-1 underline underline-offset-2">
-          去读一章
+          大模型基础
         </Link>
-        。
-      </div>
+        ·
+        <Link href="/courses/agent-from-scratch" className="mx-1 underline underline-offset-2">
+          从零手写 Agent
+        </Link>
+      </p>
 
       <form action={logoutAction} className="mt-10">
         <button

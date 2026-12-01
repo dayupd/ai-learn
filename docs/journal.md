@@ -332,3 +332,51 @@ PowerShell 写的 .md 文件带 UTF-8 BOM，导致 `^#` 匹配不到第一行，
 URL 里的中文必须 `encodeURIComponent`。这个问题只在重定向时才暴露，页面渲染不会报。
 
 **开发用账号**：`demo@ai-learn.test` / `demo123456`（上线前必须删掉）
+
+---
+
+## 2026-12-01 · C 阶段（上）：练习 + 判分 + 学习数据
+
+**新增**
+
+| 表 | 作用 |
+|---|---|
+| `Exercise` | 题目 / 选项(Json) / 正确答案 / 讲解 |
+| `Attempt` | 每次作答：userId + exerciseId + 答案 + 对错 + 时间 |
+
+**三道防线（这个功能的关键）**
+
+1. **答案只在服务端**：页面 HTML 里查不到 `explanation` 和 `answer`，答完才下发
+2. **`backTo` 必须校验**：否则 `backTo=https://evil.com` 就是开放重定向漏洞
+3. **判分在 Server Action 里做**，前端只负责收集选项
+
+**内容格式（内容线的交付接口）**
+
+```
+content/llm-basics/01-what-is-a-token.md                正文
+content/llm-basics/01-what-is-a-token.exercises.json    练习
+```
+
+exercises.json 结构：
+
+```json
+[{ "type": "choice", "question": "...", "options": ["A","B","C"],
+   "answer": "2", "explanation": "..." },
+ { "type": "fill", "question": "...", "answer": "token|词元", "explanation": "..." }]
+```
+
+填空题支持 `|` 分隔多个可接受答案，比较时忽略大小写和多余空格。
+
+**交互设计：不依赖 JS 也能用**
+
+提交流程：POST → 服务端判分入库 → 303 回到章节页 → 页面从数据库读"最近一次作答"并渲染结果与讲解。
+好处：断网、禁用 JS、老浏览器都能做题；而且刷新后结果还在（不依赖内存）。
+
+**/me 学习数据**：做过题目数 / 作答次数 / 正确率 / 已掌握章节数。
+"已掌握" = 该章每道题都答对过至少一次。全部由 `Attempt` 计算，**不额外存统计字段**（避免冗余数据过期）。
+
+**踩的坑：我的测试脚本抓错了 action id**
+
+页面里有两个 server action（顶栏「退出」+ 题目「提交」），正则抓第一个拿到的是退出按钮的 id。
+结果每次"提交答案"实际在**退出登录**：session 被删 → 跳到 `/` → 后续全部 401/307。
+教训：**测试脚本抓 action id 要取全部并去重**，不能只取第一个。

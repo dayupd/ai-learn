@@ -7,18 +7,27 @@
 //   2. 写内容的人（内容线）只需要往目录里丢 .md 文件，不用碰代码
 //   3. 数据库坏了、换库了，重新 seed 一次就恢复
 
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 const CONTENT_DIR = join(process.cwd(), "content");
 
+type SeedExercise = {
+  type: "choice" | "fill";
+  question: string;
+  options?: string[];
+  answer: string;
+  explanation: string;
+};
+
 type SeedChapter = {
   slug: string;
   title: string;
   order: number;
   content: string;
+  exercises: SeedExercise[];
 };
 
 // 文件名约定：01-what-is-a-token.md
@@ -45,11 +54,19 @@ function loadChapters(courseSlug: string): SeedChapter[] {
       const content = readFileSync(join(dir, file), "utf8").replace(/^\uFEFF/, "");
       const titleLine = /^#\s+(.+)$/m.exec(content);
 
+      // 练习题放在同名文件旁边：01-what-is-a-token.exercises.json
+      // 没有就当作"本章暂无练习"，不报错
+      const exerciseFile = join(dir, file.replace(/\.md$/, ".exercises.json"));
+      const exercises: SeedExercise[] = existsSync(exerciseFile)
+        ? (JSON.parse(readFileSync(exerciseFile, "utf8").replace(/^\uFEFF/, "")) as SeedExercise[])
+        : [];
+
       return {
         slug,
         title: titleLine ? titleLine[1].trim() : slug,
         order,
         content,
+        exercises,
       };
     });
 }
@@ -99,15 +116,33 @@ async function main() {
     await prisma.course.create({
       data: {
         ...meta,
-        chapters: { create: chapters },
+        chapters: {
+          create: chapters.map((chapter) => ({
+            slug: chapter.slug,
+            title: chapter.title,
+            order: chapter.order,
+            content: chapter.content,
+            exercises: {
+              create: chapter.exercises.map((exercise, index) => ({
+                order: index + 1,
+                type: exercise.type,
+                question: exercise.question,
+                options: exercise.options ?? undefined,
+                answer: exercise.answer,
+                explanation: exercise.explanation,
+              })),
+            },
+          })),
+        },
       },
     });
   }
 
   const totalCourses = await prisma.course.count();
   const totalChapters = await prisma.chapter.count();
+  const totalExercises = await prisma.exercise.count();
   console.log(
-    `✅ 已写入 ${totalCourses} 门课程、${totalChapters} 个章节（来自 content/ 目录）`,
+    `✅ 已写入 ${totalCourses} 门课程、${totalChapters} 个章节、${totalExercises} 道练习`,
   );
 }
 

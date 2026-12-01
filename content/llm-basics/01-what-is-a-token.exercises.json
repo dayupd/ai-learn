@@ -1,0 +1,22 @@
+[
+  {
+    "type": "choice",
+    "question": "模型处理文本的最小单位是什么？",
+    "options": ["汉字", "单词", "token", "字节"],
+    "answer": "2",
+    "explanation": "模型按 token 切分文本。一个常见中文词往往是一个 token，生僻字可能拆成两三个。汉字、单词、字节都是别的层级的单位。"
+  },
+  {
+    "type": "choice",
+    "question": "下面哪一项不是按 token 计算的？",
+    "options": ["调用费用", "上下文长度上限", "生成速度", "并发用户数"],
+    "answer": "3",
+    "explanation": "费用、上下文长度、生成速度都按 token 算。并发用户数是服务端的资源概念，和 token 无关。"
+  },
+  {
+    "type": "fill",
+    "question": "填一个词：模型世界的「计量单位」是 ______。",
+    "answer": "token|词元",
+    "explanation": "token（中文常译作「词元」）。记住这个类比：token 之于模型，就像字节之于文件、像素之于图片。"
+  }
+]

@@ -32,6 +32,7 @@ model User {
   createdAt    DateTime  @default(now())
 
   sessions Session[]
+  attempts Attempt[]
 }
 
 // 一个 Session 就是"某个浏览器已经登录"的凭据。
@@ -82,4 +83,47 @@ model Chapter {
   @@unique([courseId, slug])
   // 按 courseId 查章节是最常见的查询（进课程页就要查），加索引
   @@index([courseId])
+
+  exercises Exercise[]
+}
+
+// ==========================================================
+// 练习与作答记录
+// ==========================================================
+
+// 一道题。答案只在服务端，永远不发给浏览器
+// （否则按 F12 就能看到正确答案，练习就没意义了）
+model Exercise {
+  id          String  @id @default(cuid())
+  chapterId   String
+  chapter     Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  order       Int // 同一章里的第几题
+  type        String // "choice"（单选）/ "fill"（填空）
+  question    String  @db.Text
+  options     Json? // choice 用：["选项A","选项B",...]；fill 为 null
+  answer      String // choice 存正确选项下标（"0"/"1"...）；fill 存正确答案
+  explanation String  @db.Text // 判分后展示的讲解
+
+  createdAt DateTime  @default(now())
+  attempts  Attempt[]
+
+  @@unique([chapterId, order])
+  @@index([chapterId])
+}
+
+// 一次作答。同一用户同一道题可以答很多次，全留着
+// （错题本、正确率、学习曲线都靠它算）
+model Attempt {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exerciseId String
+  exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  answer     String // 用户提交的原始答案
+  isCorrect  Boolean
+  createdAt  DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([exerciseId])
 }

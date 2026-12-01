@@ -48,3 +48,6 @@ next-env.d.ts
 # SQLite 数据库文件（本地数据，不进仓库）
 /prisma/*.db
 /prisma/*.db-journal
+
+# 测试时 curl 留下的 cookie 文件（含会话 token，绝不能进仓库）
+cookies*.txt
