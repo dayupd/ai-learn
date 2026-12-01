@@ -18,18 +18,8 @@ export default async function Home() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-6 py-14">
-      {/* 顶部 */}
-      <header className="flex items-center justify-between">
-        <span className="font-mono text-sm font-semibold tracking-[0.2em] text-zinc-500 uppercase">
-          ai-learn
-        </span>
-        <span className="rounded-full border border-zinc-300 px-3 py-1 text-xs text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
-          v0 · 数据库
-        </span>
-      </header>
-
       {/* 首屏 */}
-      <section className="mt-24">
+      <section className="mt-16">
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
           一边做，一边学会 AI
         </h1>

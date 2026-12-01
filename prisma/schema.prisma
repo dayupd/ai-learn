@@ -16,8 +16,37 @@ datasource db {
   shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
 }
 
+// ==========================================================
+// 用户与会话
+// ==========================================================
+
 // ⚠️ 可移植性规则：不要用 @db.LongText / @db.TinyInt 这类 MySQL 专属类型。
 //    长文本一律用 @db.Text（MySQL 64KB / Postgres 无上限，两边都能跑）。
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique // 登录名
+  name         String // 显示名
+  passwordHash String // 只存哈希，永远不存明文
+  role         String    @default("user") // "user" / "admin"
+  createdAt    DateTime  @default(now())
+
+  sessions Session[]
+}
+
+// 一个 Session 就是"某个浏览器已经登录"的凭据。
+// 放在数据库里而不是塞进 JWT，好处是可以随时踢人下线（删掉记录即可）。
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique // 随机字符串，存在浏览器 cookie 里
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
 
 // model = 一张表。一个 model 对应数据库里的一张表
 model Course {

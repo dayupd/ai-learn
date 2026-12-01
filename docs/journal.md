@@ -290,3 +290,45 @@ Page renderCourse(const string& slug);   // 一个函数处理所有课程
 PowerShell 写的 .md 文件带 UTF-8 BOM，导致 `^#` 匹配不到第一行，章节标题退化成 slug。
 修复：`readFileSync(...).replace(/^\uFEFF/, "")`，同时清洗了 5 个文件。
 **教训**：以后任何从 Windows 工具生成的文本文件，都要考虑 BOM。
+
+---
+
+## 2026-12-01 · B 阶段完成：用户体系（手写登录）
+
+**新增**
+
+| 表 | 作用 |
+|---|---|
+| `User` | email(唯一) / name / passwordHash / role |
+| `Session` | token(唯一) / userId(外键, Cascade) / expiresAt |
+
+**新增页面与能力**
+
+- `/register` `/login` `/me`，全部用 **Server Action** 处理表单（无 JS 也能提交）
+- 全站顶栏 `SiteHeader`：未登录显示「登录/注册」，已登录显示「昵称/退出」
+- `/me` 未登录 → 307 重定向到登录页
+
+**四个安全决定（都有代价，写在代码注释里了）**
+
+1. **scrypt 而不是 bcrypt**：bcrypt 是原生模块，Windows + pnpm 会编译失败（本项目栽过）；scrypt 是 Node 内置
+2. **timingSafeEqual 比较哈希**：普通 `===` 会因为提前返回泄漏时间差
+3. **session 存数据库**：可以远程踢人下线；JWT 做不到
+4. **登录失败提示统一为「邮箱或密码不正确」**：否则能靠提示探出哪些邮箱注册过
+
+**实测结果（curl 模拟真实表单）**
+
+| 场景 | 结果 |
+|---|---|
+| 注册成功 | 303 → /me，Set-Cookie: HttpOnly + SameSite=lax |
+| 密码错误 | 303 → /login?error=邮箱或密码不正确 |
+| 重复邮箱 | 303 → /register?error=这个邮箱已经注册过了 |
+| 密码 3 位 | 303 → /register?error=密码至少 8 位 |
+| /me 未登录 | 307 → /login?error=请先登录 |
+| /me 已登录 | 200，渲染昵称/邮箱/加入时间 |
+
+**踩的坑：中文进了 Location 头**
+
+`redirect("/login?error=请先登录")` 直接报 `Invalid character in header content ["location"]`。
+URL 里的中文必须 `encodeURIComponent`。这个问题只在重定向时才暴露，页面渲染不会报。
+
+**开发用账号**：`demo@ai-learn.test` / `demo123456`（上线前必须删掉）
