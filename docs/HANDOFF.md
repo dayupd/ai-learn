@@ -340,13 +340,14 @@ model Chapter {
 
 | 项 | 值 |
 |---|---|
-| 最后一次会话 | 2026-12-01 · **DeepSeek** · A 阶段完成 + **B 阶段（用户体系）完成** |
-| 当前阶段 | **A ✅ 内容地基 / B ✅ 用户登录**；下一步 C 阶段：练习 + 判分 + 进度 + 错题本 |
-| 下一步 | **C.1**：`Exercise` / `Attempt` 表 + 章节页底部 3 道题 + 服务端判分 |
-| 路由现状 | `/` 课程列表 · `/courses/[slug]` 目录 · `/courses/[slug]/[chapterSlug]` 正文 · `/login` `/register` `/me` · 自定义 404 |
+| 最后一次会话 | 2026-12-01 · **DeepSeek** · **C 阶段完成**（练习 + 判分 + 错题本 + 学习数据） |
+| 当前阶段 | **A ✅ / B ✅ / C ✅**；下一步 D 阶段：AI 助教（流式对话 + RAG + 额度） |
+| 下一步 | **D.1**：接大模型 API（需先定供应商与 key 放哪）→ 章节页侧边栏问答 |
+| 路由现状 | `/` · `/courses/[slug]` · `/courses/[slug]/[chapterSlug]`（正文+练习）· `/login` `/register` `/me`（学习数据）· `/review`（错题本）· 自定义 404 |
 | 认证现状 | 手写登录：`crypto.scrypt` + `Session` 表 + httpOnly Cookie + 内存限流（5 次/10 分钟） |
+| 练习现状 | `Exercise` + `Attempt` 表；答案只在服务端；判分在 Server Action；错题本按"最近一次"算 |
+| 内容格式 | `content/<课程>/NN-slug.md` + 同名 `.exercises.json`；4 课 8 章 9 题 |
 | 开发用账号 | `demo@ai-learn.test` / `demo123456` ⚠️ **上线前必须删除** |
-| 内容现状 | `content/<课程>/NN-slug.md`，4 课 8 章，seed 扫描目录入库 |
 | 数据库结构 | `Course`（6 字段）+ `Chapter`（含 `courseId` 外键，`onDelete: Cascade`）；旧 `Course.chapters` 已删 |
 | 影子库 | `ai_learn_shadow`（root 建，已授权给 `ai_learn_app`）；`schema.prisma` 里配了 `shadowDatabaseUrl` |
 | 工作区 | 干净 |
