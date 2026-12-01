@@ -340,9 +340,13 @@ model Chapter {
 
 | 项 | 值 |
 |---|---|
-| 最后一次会话 | 2026-11-30 · **DeepSeek** · A 阶段第一课：Chapter 表 + 外键（已迁移 / 已 seed / 页面已验证） |
-| 当前阶段 | **A 阶段 1/3 完成**：数据层好了（4 课 8 章，外键 + 级联删）；剩「动态路由 + 章节页」和「Markdown 渲染」 |
-| 下一步 | **A.2**：`src/app/courses/[slug]/page.tsx` + `notFound()` + 首页卡片包 `<Link>` |
+| 最后一次会话 | 2026-12-01 · **DeepSeek** · A 阶段完成 + **B 阶段（用户体系）完成** |
+| 当前阶段 | **A ✅ 内容地基 / B ✅ 用户登录**；下一步 C 阶段：练习 + 判分 + 进度 + 错题本 |
+| 下一步 | **C.1**：`Exercise` / `Attempt` 表 + 章节页底部 3 道题 + 服务端判分 |
+| 路由现状 | `/` 课程列表 · `/courses/[slug]` 目录 · `/courses/[slug]/[chapterSlug]` 正文 · `/login` `/register` `/me` · 自定义 404 |
+| 认证现状 | 手写登录：`crypto.scrypt` + `Session` 表 + httpOnly Cookie + 内存限流（5 次/10 分钟） |
+| 开发用账号 | `demo@ai-learn.test` / `demo123456` ⚠️ **上线前必须删除** |
+| 内容现状 | `content/<课程>/NN-slug.md`，4 课 8 章，seed 扫描目录入库 |
 | 数据库结构 | `Course`（6 字段）+ `Chapter`（含 `courseId` 外键，`onDelete: Cascade`）；旧 `Course.chapters` 已删 |
 | 影子库 | `ai_learn_shadow`（root 建，已授权给 `ai_learn_app`）；`schema.prisma` 里配了 `shadowDatabaseUrl` |
 | 工作区 | 干净 |
