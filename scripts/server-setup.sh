@@ -73,7 +73,15 @@ systemctl start nginx
 
 # ---------------------------------------------------------------- 2. 数据库
 green "2/7 创建数据库和专用账号"
-DB_PASS="$(openssl rand -hex 16)"
+# 如果之前跑过（.env 已存在），必须沿用里面已有的密码，
+# 否则每次重跑都换密码，而 .env 还是旧的 → 必然连不上
+if [ -f "${APP_DIR}/.env" ] && grep -q '^DATABASE_URL=' "${APP_DIR}/.env"; then
+  DB_PASS="$(grep '^DATABASE_URL=' "${APP_DIR}/.env" | sed -E 's#.*ai_learn_app:([^@]+)@.*#\1#')"
+  echo "沿用 .env 里已有的数据库密码"
+else
+  DB_PASS="$(openssl rand -hex 16)"
+  echo "生成新的数据库密码"
+fi
 
 mysql -u root <<SQL
 CREATE DATABASE IF NOT EXISTS ${DB_NAME} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
