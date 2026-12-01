@@ -5,7 +5,9 @@ import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import "highlight.js/styles/github-dark.css";
 import ExerciseList from "@/components/exercise-list";
+import ChapterTutor from "@/components/chapter-tutor";
 import { getCurrentUser } from "@/lib/auth";
+import { getQuota, isAiConfigured } from "@/lib/ai";
 import { prisma } from "@/lib/prisma";
 
 export const instant = false;
@@ -67,6 +69,10 @@ export default async function ChapterPage({
     }
   }
 
+  // AI 助教：额度 + 是否已配置 key
+  const quota = user ? await getQuota(user.id) : null;
+  const aiReady = isAiConfigured();
+
   return (
     <div className="mx-auto w-full max-w-3xl px-6 py-14">
       {/* 面包屑 */}
@@ -102,6 +108,20 @@ export default async function ChapterPage({
           {body}
         </ReactMarkdown>
       </article>
+
+      {/* AI 助教 */}
+      <ChapterTutor
+        courseSlug={course.slug}
+        chapterSlug={chapter.slug}
+        chapterTitle={chapter.title}
+        initialRemaining={quota?.remaining ?? 0}
+        enabled={Boolean(user) && aiReady}
+        disabledReason={
+          !user
+            ? "登录后可以向助教提问。"
+            : "助教还没配置 API Key（在 .env 里填 DEEPSEEK_API_KEY）。"
+        }
+      />
 
       {/* 练习 */}
       <section className="mt-16">

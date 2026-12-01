@@ -1,0 +1,100 @@
+// 服务端专用：AI 助教的调用封装
+//
+// 设计原则：**只在这一处知道"用的是什么模型"**。
+// 将来换供应商（通义 / Kimi / OpenAI / 本地模型）只改这个文件，
+// 其它地方一律只调用 askTutor()。
+
+import { prisma } from "@/lib/prisma";
+
+export const AI_BASE_URL = process.env.AI_BASE_URL ?? "https://api.deepseek.com";
+export const AI_MODEL = process.env.AI_MODEL ?? "deepseek-chat";
+export const AI_DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT ?? 10);
+
+export function isAiConfigured(): boolean {
+  const key = process.env.DEEPSEEK_API_KEY ?? "";
+  return key.startsWith("sk-") && key.length > 20;
+}
+
+/** 按「服务器本地日期」算天，格式 YYYY-MM-DD */
+export function todayKey(): string {
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+export type Quota = { used: number; limit: number; remaining: number };
+
+export async function getQuota(userId: string): Promise<Quota> {
+  const usage = await prisma.aiUsage.findUnique({
+    where: { userId_date: { userId, date: todayKey() } },
+  });
+  const used = usage?.requestCount ?? 0;
+  return {
+    used,
+    limit: AI_DAILY_LIMIT,
+    remaining: Math.max(0, AI_DAILY_LIMIT - used),
+  };
+}
+
+/** 原子自增：并发请求也不会多算 */
+export async function consumeQuota(userId: string): Promise<void> {
+  const date = todayKey();
+  await prisma.aiUsage.upsert({
+    where: { userId_date: { userId, date } },
+    create: { userId, date, requestCount: 1 },
+    update: { requestCount: { increment: 1 } },
+  });
+}
+
+const SYSTEM_PROMPT = `你是一个课程助教，只根据给定的「章节内容」回答学生的问题。
+
+规则：
+1. 只用章节里有的信息回答。章节里没有的，直接说"这一章没有提到，建议看下一章或直接问我"。
+2. 不要编造章节里没有的事实、数字、API 名称。
+3. 回答控制在 200 字以内，直接给结论，不要客套话。
+4. 如果需要类比，优先用 C++ 或 Python 的概念（学生只熟悉这两种语言）。
+5. 如果引用了章节里的某个小节，用「」标出小节标题。`;
+
+export type TutorMessage = { role: "user" | "assistant"; content: string };
+
+/**
+ * 调用模型，返回 SSE 流（原样交给 route handler 转成纯文本流）。
+ * 这里不发请求之外的事情，方便将来换成别的供应商。
+ */
+export async function askTutor(input: {
+  chapterTitle: string;
+  chapterContent: string;
+  history: TutorMessage[];
+  question: string;
+}): Promise<Response> {
+  const apiKey = process.env.DEEPSEEK_API_KEY;
+
+  // 章节正文可能很长，截断到 6000 字（约 4000~6000 token），
+  // 既够回答问题，又不会把成本顶上去
+  const context = input.chapterContent.slice(0, 6000);
+
+  const messages = [
+    { role: "system" as const, content: SYSTEM_PROMPT },
+    {
+      role: "system" as const,
+      content: `【当前章节】${input.chapterTitle}\n\n${context}`,
+    },
+    ...input.history.slice(-6),
+    { role: "user" as const, content: input.question },
+  ];
+
+  return fetch(`${AI_BASE_URL}/chat/completions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model: AI_MODEL,
+      messages,
+      temperature: 0.3, // 教学场景要稳定，不要发散
+      max_tokens: 800,
+      stream: true,
+    }),
+  });
+}
