@@ -1,3 +1,4 @@
+import "./studio.css";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import SiteHeader from "@/components/site-header";

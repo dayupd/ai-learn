@@ -5,10 +5,10 @@ import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import "highlight.js/styles/github.css";
 import ExerciseList from "@/components/exercise-list";
-import ChapterTutor from "@/components/chapter-tutor";
+
 import CodeBlock from "@/components/code-block";
 import { getCurrentUser } from "@/lib/auth";
-import { getQuota, isAiConfigured } from "@/lib/ai";
+
 import { prisma } from "@/lib/prisma";
 import { extractHeadings, flattenText, slugifyHeading } from "@/lib/markdown";
 
@@ -82,8 +82,7 @@ export default async function ChapterPage({
     }
   }
 
-  const quota = user ? await getQuota(user.id) : null;
-  const aiReady = isAiConfigured();
+  const tutorUrl = "/courses/"+course.slug+"/"+chapter.slug+"/tutor";
 
   const doneCount = exercises.length
     ? new Set(
@@ -131,6 +130,7 @@ export default async function ChapterPage({
           <h1 className="mt-3 text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
             {chapter.title}
           </h1>
+          {slug === "llm-basics" && <div className="chapter-actions"><Link href={tutorUrl+"?mode=explain"}>这段没懂</Link><Link href={tutorUrl+"?mode=quiz"}>考考我 →</Link></div>}
         </header>
 
         {/* 正文 */}
@@ -139,6 +139,7 @@ export default async function ChapterPage({
             remarkPlugins={[remarkGfm]}
             rehypePlugins={[rehypeHighlight]}
             components={{
+              ...(slug === "llm-basics" ? {p: ({children}: HeadingProps) => <p className="study-paragraph">{children} <Link className="study-ask" href={{pathname:tutorUrl,query:{mode:"explain",excerpt:flattenText(children).slice(0,450)}}}>这段没懂</Link></p>} : {}),
               h2: makeHeading(2),
               h3: makeHeading(3),
               pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
@@ -149,18 +150,7 @@ export default async function ChapterPage({
         </article>
 
         {/* AI 助教 */}
-        <ChapterTutor
-          courseSlug={course.slug}
-          chapterSlug={chapter.slug}
-          chapterTitle={chapter.title}
-          initialRemaining={quota?.remaining ?? 0}
-          enabled={Boolean(user) && aiReady}
-          disabledReason={
-            !user
-              ? "登录后可以向助教提问。"
-              : "助教尚未启用，请稍后再试。"
-          }
-        />
+        <Link href={tutorUrl} className="tutor-orb" aria-label="打开独立学习助教"><span aria-hidden="true">✦</span>助教</Link>
 
         {/* 练习 */}
         <section className="mt-14">

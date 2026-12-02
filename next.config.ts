@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
     状态码就恢复正常。本站没有需要静态缓存的公开页面，所以没有损失。
   */
   cacheComponents: false,
+  outputFileTracingIncludes: { "/api/chat": ["./skills/ai-socratic-tutor/SKILL.md"] },
   // 允许用 127.0.0.1 访问（否则开发时会报跨域警告）
   allowedDevOrigins: ["127.0.0.1"],
 

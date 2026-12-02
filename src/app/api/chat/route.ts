@@ -10,6 +10,9 @@ type Body = {
   courseSlug?: string;
   chapterSlug?: string;
   question?: string;
+  excerpt?: string;
+  guided?: boolean;
+  pdfPage?: { page: number; text: string };
   history?: TutorMessage[];
 };
 
@@ -35,7 +38,10 @@ export async function POST(request: Request) {
     return jsonError("请求格式不对", 400);
   }
 
-  const question = (body.question ?? "").trim();
+  if (!body || typeof body !== "object" || typeof body.question !== "string" || typeof body.courseSlug !== "string" || typeof body.chapterSlug !== "string") return jsonError("请求格式不对",400);
+  const page = body.pdfPage;
+  if (page !== undefined && (!page || !Number.isSafeInteger(page.page) || page.page < 1 || typeof page.text !== "string" || !page.text.trim() || page.text.length > 6000)) return jsonError("资料页无效",400);
+  const question = body.question.trim();
   if (question.length === 0) return jsonError("问题不能为空", 400);
   if (question.length > 500) return jsonError("问题太长了，请控制在 500 字以内", 400);
 
@@ -63,7 +69,8 @@ export async function POST(request: Request) {
   let upstream: Response;
   try {
     upstream = await askTutor({
-      chapterTitle: chapter.title, chapterContent: chapter.content, history, question,
+      guided: body.guided === true,
+      chapterTitle: page ? "自选 PDF 第 "+page.page+" 页" : chapter.title, chapterContent: page ? page.text : chapter.content, history, question: !page && typeof body.excerpt === "string" ? "学生选中的段落："+body.excerpt.slice(0,450)+"\n问题："+question : question,
     });
   } catch {
     await refundQuota(user.id, date);
