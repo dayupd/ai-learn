@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
-import "highlight.js/styles/github-dark.css";
+import "highlight.js/styles/github.css";
 import ExerciseList from "@/components/exercise-list";
 import ChapterTutor from "@/components/chapter-tutor";
 import CodeBlock from "@/components/code-block";
@@ -92,7 +92,17 @@ export default async function ChapterPage({
     : 0;
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl gap-12 px-6 py-12">
+    <div className="mx-auto flex w-full max-w-7xl gap-8 px-6 py-12">
+      <nav aria-label="课程章节" className="hidden w-48 shrink-0 self-start border-r border-emerald-100 pr-3 lg:block">
+        <h2 className="mb-3 font-semibold">章节目录</h2>
+        {course.chapters.map((item, position) => (
+          <Link key={item.id} href={`/courses/${course.slug}/${item.slug}`}
+            aria-current={item.id === chapter.id ? "page" : undefined}
+            className="block rounded-md px-2 py-2 text-sm hover:bg-emerald-50 aria-[current=page]:bg-emerald-50 aria-[current=page]:font-semibold">
+            {position + 1}. {item.title}
+          </Link>
+        ))}
+      </nav>
       <div className="min-w-0 flex-1 lg:max-w-[46rem]">
         {/* 面包屑 */}
         <nav className="flex flex-wrap items-center gap-2 text-sm text-zinc-500">

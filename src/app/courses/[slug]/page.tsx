@@ -48,7 +48,7 @@ export default async function CoursePage({
         <span className="text-zinc-400">{course.title}</span>
       </nav>
 
-      <header className="mt-8">
+      <header data-course={course.slug} className="course-banner mt-8">
         <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
           <span className="rounded-md border border-zinc-200 px-2 py-0.5 dark:border-zinc-800">
             {course.level}
@@ -86,7 +86,7 @@ export default async function CoursePage({
         {targetChapter ? (
           <Link
             href={`/courses/${course.slug}/${targetChapter.slug}`}
-            className="mt-7 inline-flex items-center gap-2 rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+            className="mt-7 inline-flex items-center gap-2 rounded-full bg-emerald-800 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
           >
             {stat && stat.done > 0 ? "继续学习" : "从第一章开始"}
             <span aria-hidden>→</span>
