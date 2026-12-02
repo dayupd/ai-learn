@@ -38,25 +38,29 @@ export async function POST(request: Request) {
     return jsonError("请求格式不对", 400);
   }
 
-  if (!body || typeof body !== "object" || typeof body.question !== "string" || typeof body.courseSlug !== "string" || typeof body.chapterSlug !== "string") return jsonError("请求格式不对",400);
+  if (!body || typeof body !== "object" || typeof body.question !== "string") return jsonError("请求格式不对",400);
   const page = body.pdfPage;
   if (page !== undefined && (!page || !Number.isSafeInteger(page.page) || page.page < 1 || typeof page.text !== "string" || !page.text.trim() || page.text.length > 6000)) return jsonError("资料页无效",400);
   const question = body.question.trim();
   if (question.length === 0) return jsonError("问题不能为空", 400);
   if (question.length > 500) return jsonError("问题太长了，请控制在 500 字以内", 400);
 
-  // 从数据库取章节内容，而不是信任前端传来的正文
-  // （否则用户可以让模型读任意内容，等于免费拿到一个通用 ChatGPT）
-  const chapter = await prisma.chapter.findFirst({
-    where: {
-      slug: body.chapterSlug ?? "",
-      course: { slug: body.courseSlug ?? "" },
-    },
-    include: { course: true },
-  });
-
-  if (!chapter) {
-    return jsonError("找不到这个章节", 404);
+  let materialTitle: string;
+  let materialText: string;
+  if (page) {
+    materialTitle = "自选 PDF 第 "+page.page+" 页";
+    materialText = page.text;
+  } else {
+    if (typeof body.courseSlug !== "string" || typeof body.chapterSlug !== "string") {
+      return jsonError("请选择资料或章节", 400);
+    }
+    const chapter = await prisma.chapter.findFirst({
+      where: { slug: body.chapterSlug, course: { slug: body.courseSlug } },
+      select: { title: true, content: true },
+    });
+    if (!chapter) return jsonError("找不到这个章节", 404);
+    materialTitle = chapter.title;
+    materialText = chapter.content;
   }
 
   const date = await reserveQuota(user.id);
@@ -70,7 +74,7 @@ export async function POST(request: Request) {
   try {
     upstream = await askTutor({
       guided: body.guided === true,
-      chapterTitle: page ? "自选 PDF 第 "+page.page+" 页" : chapter.title, chapterContent: page ? page.text : chapter.content, history, question: !page && typeof body.excerpt === "string" ? "学生选中的段落："+body.excerpt.slice(0,450)+"\n问题："+question : question,
+      chapterTitle: materialTitle, chapterContent: materialText, history, question: !page && typeof body.excerpt === "string" ? "学生选中的段落："+body.excerpt.slice(0,450)+"\n问题："+question : question,
     });
   } catch {
     await refundQuota(user.id, date);

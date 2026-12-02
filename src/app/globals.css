@@ -242,3 +242,10 @@ html {
   .course-art { height: 88px; }
   .catalog-filter a { padding: 3px 10px; }
 }
+
+.learning-nav {display:flex;align-items:center;gap:clamp(10px,2vw,24px);white-space:nowrap}
+.learning-nav a:not([aria-current]) {border-color:transparent;color:#455b52}
+.material-welcome {display:grid;justify-items:center;text-align:center;gap:16px;padding:clamp(30px,6vw,80px) 20px;border:1px dashed #abc9b9;border-radius:22px;background:#f5f9f5}
+.paper-icon {border:1px solid #8fb8a3;background:white;padding:24px 9px 8px;border-radius:5px;color:#347355;font:bold 12px monospace}
+.material-welcome h2 {font-size:24px;font-weight:650}.material-welcome p {color:#51665b}.material-welcome button {background:#155f50;color:white;padding:10px 24px;border-radius:10px}
+@media(max-width:560px){.academy-bar{flex-wrap:wrap;gap:6px 12px}.learning-nav{order:3;width:100%}.learning-nav .academy-nav{padding:6px 0}.academy-account{margin-left:auto}}

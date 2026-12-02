@@ -1,3 +1,4 @@
+import LearningNav from "./learning-nav";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { logoutAction } from "@/lib/auth-actions";
@@ -8,7 +9,7 @@ export default async function SiteHeader() {
     <header className="academy-header">
       <div className="academy-wrap academy-bar">
         <Link href="/" className="academy-brand"><i aria-hidden="true">∿</i>ai-learn</Link>
-        <Link href="/" className="academy-nav">课程中心</Link>
+        <LearningNav />
         <nav className="academy-account">
           {user ? <>
             <Link href="/review">错题本</Link><Link href="/me">{user.name}</Link>
