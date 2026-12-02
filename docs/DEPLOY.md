@@ -256,6 +256,7 @@ pnpm exec prisma migrate deploy
 - [ ] `/me` 有学习数据，`/review` 有错题本
 - [ ] AI 助教能流式回答
 - [ ] 访问不存在的地址返回 404
+- [ ] 每日备份已安装：`bash scripts/backup-db.sh verify` 显示 `完整性：OK`
 
 ---
 
@@ -270,3 +271,57 @@ pnpm exec prisma migrate deploy
 | `pnpm build` 内存不足（2G 机器） | Node 默认堆太大 | 加 swap，或 `NODE_OPTIONS=--max-old-space-size=1024 pnpm build` |
 | 数据库连不上 | 密码/库名错 | `mysql -u ai_learn_app -p` 手动试 |
 | 服务器重启后网站没了 | PM2 没设开机自启 | `pm2 startup` + `pm2 save` |
+
+---
+
+## 13. 数据库备份
+
+脚本：`scripts/backup-db.sh`。账号密码直接读服务器的 `.env`，不另外保存。
+
+### 13.1 安装（在服务器上，只需做一次）
+
+```bash
+cd /var/www/ai-learn
+git pull
+bash scripts/backup-db.sh install    # 装定时任务：每天 04:17（北京时间）自动备份
+bash scripts/backup-db.sh backup     # 立刻备份一次，确认能用
+bash scripts/backup-db.sh verify     # 检查最近的备份是否完整
+```
+
+`verify` 看到 `完整性：OK` 才算装好了。
+
+### 13.2 备份在哪
+
+| 路径 | 内容 |
+|---|---|
+| `/var/backups/ai-learn/ai_learn-<时间>.sql.gz` | 整个库，gzip 压缩，默认保留 14 天 |
+| `/var/backups/ai-learn/env.latest` | `.env` 的副本（换服务器重建时要用） |
+| `/var/backups/ai-learn/backup.log` | 每次备份一行记录，失败会写 `FAIL` |
+
+整个目录只有 root 能读。
+
+### 13.3 常用命令
+
+```bash
+systemctl list-timers | grep ai-learn            # 下次什么时候跑
+systemctl start ai-learn-backup.service          # 立刻跑一次
+journalctl -u ai-learn-backup.service -n 30      # 定时任务本身的输出
+```
+
+### 13.4 恢复（会覆盖线上数据，先确认文件名）
+
+```bash
+gunzip -c /var/backups/ai-learn/ai_learn-20261202-041700.sql.gz \
+  | mysql -u ai_learn_app -p ai_learn
+```
+
+恢复前先手动备份一次当前的库，免得恢复错了没法回头。
+
+### 13.5 下载到自己电脑
+
+备份和网站在同一台服务器上。服务器整个丢了，备份也一起没了，所以重要节点（比如有真实用户数据之后）要下载一份到本地：
+
+```powershell
+# 在本机 PowerShell 里
+scp root@你的服务器IP:/var/backups/ai-learn/ai_learn-xxxx.sql.gz E:\ai-learn-backups\
+```

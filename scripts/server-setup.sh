@@ -187,6 +187,12 @@ rm -f /etc/nginx/sites-enabled/default
 nginx -t
 systemctl reload nginx
 
+# ---------------------------------------------------------------- 8. 每日备份
+green "8/8 安装每日数据库备份（04:17 北京时间）"
+# 备份失败不该拖垮整个部署，所以只警告不中断
+bash "${APP_DIR}/scripts/backup-db.sh" install \
+  || warn "备份定时任务没装上，稍后手动执行：bash ${APP_DIR}/scripts/backup-db.sh install"
+
 # 防火墙（只开 22/80/443）
 ufw allow OpenSSH >/dev/null 2>&1 || true
 ufw allow 80 >/dev/null 2>&1 || true
