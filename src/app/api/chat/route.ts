@@ -1,5 +1,5 @@
 import { getCurrentUser } from "@/lib/auth";
-import { askTutor, consumeQuota, getQuota, isAiConfigured, type TutorMessage } from "@/lib/ai";
+import { askTutor, reserveQuota, refundQuota, AI_DAILY_LIMIT, isAiConfigured, type TutorMessage } from "@/lib/ai";
 import { prisma } from "@/lib/prisma";
 
 // 注意：不能写 export const dynamic = "force-dynamic"，
@@ -53,29 +53,28 @@ export async function POST(request: Request) {
     return jsonError("找不到这个章节", 404);
   }
 
-  const quota = await getQuota(user.id);
-  if (quota.remaining <= 0) {
-    return jsonError(`今天的 ${quota.limit} 次额度用完了，明天再来`, 429);
+  const date = await reserveQuota(user.id);
+  if (!date) return jsonError(`今天的 ${AI_DAILY_LIMIT} 次额度用完了，明天再来`, 429);
+
+  const history = Array.isArray(body.history) ? body.history.slice(-6).filter(
+    turn => turn && (turn.role === "user" || turn.role === "assistant") && typeof turn.content === "string"
+  ).map(turn => ({ role: turn.role, content: turn.content.slice(0, 2000) })) : [];
+
+  let upstream: Response;
+  try {
+    upstream = await askTutor({
+      chapterTitle: chapter.title, chapterContent: chapter.content, history, question,
+    });
+  } catch {
+    await refundQuota(user.id, date);
+    return jsonError("助教连接超时或服务不可达，请稍后再试", 503);
   }
-
-  await consumeQuota(user.id);
-
-  const upstream = await askTutor({
-    chapterTitle: chapter.title,
-    chapterContent: chapter.content,
-    history: Array.isArray(body.history) ? body.history.slice(-6) : [],
-    question,
-  });
-
   if (!upstream.ok || !upstream.body) {
-    const detail = await upstream.text().catch(() => "");
-    console.error("AI 上游报错", upstream.status, detail.slice(0, 300));
-    return jsonError(
-      upstream.status === 401 ? "API Key 无效，请检查 .env" : "助教暂时不可用，请稍后再试",
-      502,
-    );
+    await refundQuota(user.id, date);
+    await upstream.body?.cancel();
+    console.error("助教上游状态", upstream.status);
+    return jsonError(upstream.status === 429 ? "助教服务繁忙，请稍后再试" : "助教暂时不可用，请稍后再试", 503);
   }
-
   // 把上游的 SSE 转成「纯文本流」给浏览器。
   // 为什么要转：SSE 解析逻辑放在前端会让客户端代码变复杂，
   // 而这里只需要把增量文本一块块吐出去。
@@ -85,6 +84,8 @@ export async function POST(request: Request) {
       const decoder = new TextDecoder();
       const encoder = new TextEncoder();
       let buffer = "";
+      let answered = false;
+      let finished = false;
 
       try {
         while (true) {
@@ -99,24 +100,29 @@ export async function POST(request: Request) {
             for (const line of event.split("\n")) {
               if (!line.startsWith("data:")) continue;
               const payload = line.slice(5).trim();
-              if (payload === "[DONE]") continue;
+              if (payload === "[DONE]") { finished = true; continue; }
 
               try {
                 const parsed = JSON.parse(payload) as {
                   choices?: { delta?: { content?: string } }[];
                 };
                 const piece = parsed.choices?.[0]?.delta?.content;
-                if (piece) controller.enqueue(encoder.encode(piece));
+                if (piece) {
+                  controller.enqueue(encoder.encode(piece));
+                  answered = true;
+                }
               } catch {
                 // 半个 JSON（跨包断开）就丢掉，下一轮会补齐
               }
             }
           }
         }
-      } catch (error) {
-        console.error("流式转发中断", error);
-      } finally {
+        if (!answered || !finished) throw new Error("上游回答未完成");
         controller.close();
+      } catch (error) {
+        await refundQuota(user.id, date);
+        controller.error(error);
+      } finally {
         reader.releaseLock();
       }
     },

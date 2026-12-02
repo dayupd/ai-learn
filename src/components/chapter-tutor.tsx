@@ -65,7 +65,6 @@ export default function ChapterTutor({
         return;
       }
 
-      setRemaining((value) => Math.max(0, value - 1));
 
       const reader = response.body?.getReader();
       if (!reader) return;
@@ -82,6 +81,7 @@ export default function ChapterTutor({
           return next;
         });
       }
+      setRemaining((value) => Math.max(0, value - 1));
     } catch (err) {
       if ((err as Error).name !== "AbortError") {
         setError("网络出错了，请重试");

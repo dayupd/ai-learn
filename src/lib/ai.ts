@@ -37,13 +37,23 @@ export async function getQuota(userId: string): Promise<Quota> {
   };
 }
 
-/** 原子自增：并发请求也不会多算 */
-export async function consumeQuota(userId: string): Promise<void> {
+export async function reserveQuota(userId: string) {
   const date = todayKey();
-  await prisma.aiUsage.upsert({
-    where: { userId_date: { userId, date } },
-    create: { userId, date, requestCount: 1 },
-    update: { requestCount: { increment: 1 } },
+  await prisma.aiUsage.createMany({
+    data: [{ userId, date, requestCount: 0 }],
+    skipDuplicates: true,
+  });
+  const result = await prisma.aiUsage.updateMany({
+    where: { userId, date, requestCount: { lt: AI_DAILY_LIMIT } },
+    data: { requestCount: { increment: 1 } },
+  });
+  return result.count ? date : null;
+}
+
+export async function refundQuota(userId: string, date: string) {
+  await prisma.aiUsage.updateMany({
+    where: { userId, date, requestCount: { gt: 0 } },
+    data: { requestCount: { decrement: 1 } },
   });
 }
 
@@ -88,12 +98,13 @@ export async function askTutor(input: {
 
   return fetch(`${baseUrl}/chat/completions`, {
     method: "POST",
+    signal: AbortSignal.timeout(60_000),
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: zhipuKey ? "glm-4.7-flash" : AI_MODEL,
+      model: zhipuKey ? (process.env.ZHIPU_MODEL || "glm-4.7-flash") : AI_MODEL,
       ...(zhipuKey ? { thinking: { type: "disabled" } } : {}),
       messages,
       temperature: 0.3, // 教学场景要稳定，不要发散
