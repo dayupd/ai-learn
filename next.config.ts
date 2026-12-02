@@ -16,6 +16,17 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   // 允许用 127.0.0.1 访问（否则开发时会报跨域警告）
   allowedDevOrigins: ["127.0.0.1"],
+
+  /*
+    小内存服务器（2G）上，`next build` 里的 TypeScript 检查会吃满内存、
+    慢到看起来像卡死。本地提交前已经跑过 `pnpm exec tsc --noEmit`，
+    所以服务器构建时可以跳过它：SKIP_TYPECHECK=1 pnpm build
+    （不设这个环境变量时行为完全不变，检查照做。）
+  */
+  typescript: {
+    ignoreBuildErrors: process.env.SKIP_TYPECHECK === "1",
+  },
+
   turbopack: {
     rules: {
       "*.css": {
