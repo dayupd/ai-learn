@@ -79,6 +79,7 @@ export async function askTutor(input: {
   question: string;
 }): Promise<Response> {
   const zhipuKey = process.env.ZHIPU_API_KEY?.trim();
+  const model = zhipuKey ? (process.env.ZHIPU_MODEL || "glm-4.7-flash") : AI_MODEL;
   const apiKey = zhipuKey || process.env.DEEPSEEK_API_KEY;
   const baseUrl = zhipuKey ? "https://open.bigmodel.cn/api/paas/v4" : AI_BASE_URL;
 
@@ -104,8 +105,9 @@ export async function askTutor(input: {
       Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: zhipuKey ? (process.env.ZHIPU_MODEL || "glm-4.7-flash") : AI_MODEL,
-      ...(zhipuKey ? { thinking: { type: "disabled" } } : {}),
+      model,
+      ...(model === "glm-5.3-flash" ? { reasoning_effort: "low" } : {}),
+      ...(zhipuKey && model !== "glm-5.3-flash" ? { thinking: { type: "disabled" } } : {}),
       messages,
       temperature: 0.3, // 教学场景要稳定，不要发散
       max_tokens: 800,
