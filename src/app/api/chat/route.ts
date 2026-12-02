@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   }
 
   if (!isAiConfigured()) {
-    return jsonError("助教还没配置 API Key，请在 .env 里填 DEEPSEEK_API_KEY", 503);
+    return jsonError("助教尚未启用，请稍后再试", 503);
   }
 
   let body: Body;
@@ -92,7 +92,7 @@ export async function POST(request: Request) {
           if (done) break;
 
           buffer += decoder.decode(value, { stream: true });
-          const events = buffer.split("\n\n");
+          const events = buffer.split(/\r?\n\r?\n/);
           buffer = events.pop() ?? "";
 
           for (const event of events) {

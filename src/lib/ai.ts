@@ -12,6 +12,7 @@ export const AI_DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT ?? 10);
 
 export function isAiConfigured(): boolean {
   const key = process.env.DEEPSEEK_API_KEY ?? "";
+  if (process.env.ZHIPU_API_KEY?.trim()) return true;
   return key.startsWith("sk-") && key.length > 20;
 }
 
@@ -67,7 +68,9 @@ export async function askTutor(input: {
   history: TutorMessage[];
   question: string;
 }): Promise<Response> {
-  const apiKey = process.env.DEEPSEEK_API_KEY;
+  const zhipuKey = process.env.ZHIPU_API_KEY?.trim();
+  const apiKey = zhipuKey || process.env.DEEPSEEK_API_KEY;
+  const baseUrl = zhipuKey ? "https://open.bigmodel.cn/api/paas/v4" : AI_BASE_URL;
 
   // 章节正文可能很长，截断到 6000 字（约 4000~6000 token），
   // 既够回答问题，又不会把成本顶上去
@@ -83,14 +86,15 @@ export async function askTutor(input: {
     { role: "user" as const, content: input.question },
   ];
 
-  return fetch(`${AI_BASE_URL}/chat/completions`, {
+  return fetch(`${baseUrl}/chat/completions`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: AI_MODEL,
+      model: zhipuKey ? "glm-4.7-flash" : AI_MODEL,
+      ...(zhipuKey ? { thinking: { type: "disabled" } } : {}),
       messages,
       temperature: 0.3, // 教学场景要稳定，不要发散
       max_tokens: 800,

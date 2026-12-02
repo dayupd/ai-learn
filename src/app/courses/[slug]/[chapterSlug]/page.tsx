@@ -158,7 +158,7 @@ export default async function ChapterPage({
           disabledReason={
             !user
               ? "登录后可以向助教提问。"
-              : "助教还没配置 API Key（在 .env 里填 DEEPSEEK_API_KEY）。"
+              : "助教尚未启用，请稍后再试。"
           }
         />
 
