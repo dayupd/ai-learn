@@ -1,0 +1,27 @@
+[
+  {
+    "type": "choice",
+    "question": "向 std::vector<int> scores 的末尾加入一个元素 90，应该使用？",
+    "options": ["scores.add(90);", "scores.push_back(90);", "scores[90];", "scores.appendLast(90);"],
+    "answer": "1",
+    "explanation": "std::vector 使用 push_back 在末尾追加元素。添加后 size() 增加 1，容器自己管理所需存储。"
+  },
+  {
+    "type": "choice",
+    "question": "关于 vector 的下标访问，哪项说法正确？",
+    "options": [
+      "下标从 1 开始",
+      "空容器也可以安全读取 v[0]",
+      "v.at(i) 会做边界检查，v[i] 不做",
+      "v[i] 越界时一定会抛出异常"
+    ],
+    "answer": "2",
+    "explanation": "下标从 0 开始，空容器没有有效下标。at() 越界会抛出 std::out_of_range；[] 越界是未定义行为，不保证给出任何提示。"
+  },
+  {
+    "type": "fill",
+    "question": "当元素数量在编写代码时已经固定，例如始终保存三维坐标的 3 个分量，可使用标准容器 std::______。",
+    "answer": "array",
+    "explanation": "std::array<T, N> 的长度 N 是类型的一部分，编译期固定；数量运行时会变化时通常使用 std::vector。"
+  }
+]

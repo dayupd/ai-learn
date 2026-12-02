@@ -1,0 +1,27 @@
+[
+  {
+    "type": "choice",
+    "question": "已有 int value{42}; int* p{&value};，下面哪项会把 value 修改为 50？",
+    "options": ["p = 50;", "*p = 50;", "&p = 50;", "value* = 50;"],
+    "answer": "1",
+    "explanation": "p 保存 value 的地址，*p 是对该地址中对象的解引用，所以 *p = 50 修改的是 value。"
+  },
+  {
+    "type": "choice",
+    "question": "关于空指针和悬垂指针，哪项说法正确？",
+    "options": [
+      "对 nullptr 解引用会得到 0",
+      "局部变量销毁后，返回它的地址仍然安全",
+      "解引用前应确认指针非空，且目标对象仍然存活",
+      "程序没有崩溃就能证明指针有效"
+    ],
+    "answer": "2",
+    "explanation": "非空只是条件之一，对象还必须处于生存期内。空指针或悬垂指针的解引用都是未定义行为，没崩溃不代表正确。"
+  },
+  {
+    "type": "fill",
+    "question": "表示指针当前没有指向任何对象时，应使用关键字 ______ 进行初始化。",
+    "answer": "nullptr",
+    "explanation": "现代 C++ 使用 nullptr 表示空指针，例如 int* p{nullptr};。不要遗留未初始化指针，也不要把 0 当成推荐的空指针写法。"
+  }
+]

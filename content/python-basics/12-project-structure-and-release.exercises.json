@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "pyproject.toml 中 [project.scripts] 的 expense-tracker = 'expense_tracker.cli:main' 表示什么？",
+    "options": [
+      "安装后提供 expense-tracker 命令，并调用 cli.py 中的 main 函数",
+      "自动删除 main 函数",
+      "把所有测试转成虚拟环境",
+      "把 API Key 写入命令"
+    ],
+    "answer": "0",
+    "explanation": "项目脚本入口把终端命令映射到指定函数。安装后可以直接执行 expense-tracker，也可另行支持 python -m expense_tracker。"
+  },
+  {
+    "type": "choice",
+    "question": "关于 .env 和 API Key，哪种做法正确？",
+    "options": [
+      "把真实 Key 写死在源码并公开提交",
+      ".env 默认自动加密，所以可以公开",
+      "从环境或安全配置读取密钥，.env 忽略，仓库只提供无真实值的示例",
+      "把密钥打印到每次日志中"
+    ],
+    "answer": "2",
+    "explanation": ".env 只是配置文件，不自动加密也不天然安全。真实密钥不能入库或写入日志，泄露后应立即吊销更换。"
+  },
+  {
+    "type": "fill",
+    "question": "在虚拟环境中执行 python -m pip install ______ .[dev] 可进行可编辑安装，修改源码通常无需反复重装。",
+    "answer": "-e",
+    "explanation": "-e 是 editable 可编辑安装，.[dev] 表示当前项目并附加 dev 可选依赖。命令应在包含 pyproject.toml 的项目根目录执行。"
+  }
+]

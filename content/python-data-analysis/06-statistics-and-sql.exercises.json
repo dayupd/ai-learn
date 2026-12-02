@@ -1,0 +1,27 @@
+[
+  {
+    "type": "choice",
+    "question": "SQL 中需要筛选聚合后的门店组，例如 SUM(amount_cents) > 100000，应使用？",
+    "options": ["WHERE", "HAVING", "ORDER BY", "LIMIT"],
+    "answer": "1",
+    "explanation": "WHERE 在分组前过滤明细行，HAVING 在 GROUP BY 后过滤聚合结果。"
+  },
+  {
+    "type": "choice",
+    "question": "Python 执行带用户日期输入的 SQL，安全做法是？",
+    "options": [
+      "用 f-string 直接拼接到 SQL",
+      "使用数据库驱动支持的参数化占位符和参数元组",
+      "先 eval 日期字符串",
+      "把输入保存到 .env 就足够"
+    ],
+    "answer": "1",
+    "explanation": "参数化查询把 SQL 结构和数据分开，降低 SQL 注入风险。不同驱动的占位符写法按文档使用。"
+  },
+  {
+    "type": "fill",
+    "question": "在订单明细表中，统计唯一订单数通常使用 COUNT(______ order_id)，而不是 COUNT(*)。",
+    "answer": "DISTINCT|distinct",
+    "explanation": "COUNT(*) 统计明细行数，COUNT(DISTINCT order_id) 统计唯一订单数，二者在行粒度不同时不能混用。"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "PyTorch 训练批次中通常为什么先 optimizer.zero_grad()？",
+    "options": [
+      "PyTorch 默认累积梯度，需要清除上一批梯度",
+      "为了删除训练数据",
+      "为了自动拆分测试集",
+      "为了开启 eval"
+    ],
+    "answer": "0",
+    "explanation": "默认梯度会累积，常规训练每批先清零，再 forward、loss、backward 和 step。特殊梯度累积训练则需明确设计。"
+  },
+  {
+    "type": "choice",
+    "question": "关于 model.eval() 和 torch.no_grad()，哪项正确？",
+    "options": [
+      "两者完全相同",
+      "eval 改变 Dropout/BatchNorm 等层行为，no_grad 关闭梯度记录，验证通常都需要",
+      "no_grad 会冻结所有数据库",
+      "eval 会自动选择最佳阈值"
+    ],
+    "answer": "1",
+    "explanation": "一个控制模块训练/推理模式，一个控制梯度图记录。只调用其中一个可能遗漏另一方的作用。"
+  },
+  {
+    "type": "fill",
+    "question": "使用 BCEWithLogitsLoss 时，模型最后一层通常直接输出 ______，推理时再经 sigmoid 得到概率分数。",
+    "answer": "logits|logit",
+    "explanation": "BCEWithLogitsLoss 以数值稳定方式处理 logits，模型不必在最后一层先加 Sigmoid。"
+  }
+]

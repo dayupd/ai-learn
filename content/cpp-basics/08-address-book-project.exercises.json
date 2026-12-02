@@ -1,0 +1,27 @@
+[
+  {
+    "type": "choice",
+    "question": "保存通讯录时，希望文件内容恰好等于当前完整列表，而不是不断追加旧记录，通常应选择？",
+    "options": [
+      "每次以追加模式写入且不清理旧内容",
+      "用 std::ofstream 覆盖写入当前完整列表",
+      "只在屏幕上打印列表",
+      "把 vector 的内存地址写入文件"
+    ],
+    "answer": "1",
+    "explanation": "覆盖写入当前完整状态能保证删除、修改后的结果与文件一致。追加保存会在文件中积累重复或过期记录。"
+  },
+  {
+    "type": "choice",
+    "question": "首次启动时 contacts.txt 不存在，合理行为是？",
+    "options": ["直接崩溃", "访问空 vector 的 front()", "从空通讯录继续运行", "随意创建一条联系人"],
+    "answer": "2",
+    "explanation": "文件不存在是首次运行的正常情况。loadContacts 可以返回空 vector，之后新增并保存即可创建文件。"
+  },
+  {
+    "type": "fill",
+    "question": "读取文件内容时使用的标准库文件流类型是 std::______。",
+    "answer": "ifstream",
+    "explanation": "std::ifstream 用于输入文件流，std::ofstream 用于输出文件流，二者都定义在 <fstream> 中。"
+  }
+]

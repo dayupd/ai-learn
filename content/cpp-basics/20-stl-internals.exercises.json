@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "对空 vector 执行 reserve(100) 后，哪项正确？",
+    "options": [
+      "size() 为 100，可以读取 v[0]",
+      "size() 仍为 0，只是容量至少能容纳 100 个元素",
+      "capacity() 必然为 0",
+      "它等价于 resize(100)"
+    ],
+    "answer": "1",
+    "explanation": "reserve 只预留容量，不创建元素。需要 100 个实际元素时使用 resize(100)，或逐个 push_back/emplace_back。"
+  },
+  {
+    "type": "choice",
+    "question": "vector 因 push_back 触发重新分配后，之前保存的元素指针通常应怎样处理？",
+    "options": [
+      "继续解引用，因为地址永远不变",
+      "视为可能失效，修改后重新获取",
+      "转换成 int 后继续使用",
+      "只要没崩溃就证明有效"
+    ],
+    "answer": "1",
+    "explanation": "重新分配会搬移元素并释放旧存储，旧指针、引用和迭代器可能失效。不能靠一次运行没崩溃证明安全。"
+  },
+  {
+    "type": "fill",
+    "question": "vector 中实际元素数量由 size() 返回，已分配但不一定已构造元素的容量由 ______() 返回。",
+    "answer": "capacity",
+    "explanation": "size 表示当前元素数量，capacity 表示在不重新分配的情况下通常可容纳的元素数量，并始终满足 size() <= capacity()。"
+  }
+]

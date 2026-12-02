@@ -1,0 +1,27 @@
+[
+  {
+    "type": "choice",
+    "question": "使用 open 打开文件时，为什么推荐 with 语句？",
+    "options": [
+      "它能把任何内容自动转成 JSON",
+      "离开代码块时自动关闭文件，包括异常路径",
+      "它能防止所有磁盘损坏",
+      "它会让文件永远不被覆盖"
+    ],
+    "answer": "1",
+    "explanation": "with 使用上下文管理器确保收尾。它解决文件关闭问题，但不会自动完成备份、格式校验或防止所有写入风险。"
+  },
+  {
+    "type": "choice",
+    "question": "Path('data/notes.txt') 的相对路径默认相对于哪里？",
+    "options": ["Python 安装目录", "当前工作目录", "用户桌面的固定位置", "pip 的包目录"],
+    "answer": "1",
+    "explanation": "相对路径以进程当前工作目录为基准，不一定是源文件目录。需要相对项目定位时，可基于 Path(__file__).resolve().parent 构造。"
+  },
+  {
+    "type": "fill",
+    "question": "把字符串 'abc' 转成整数会抛出 ______Error，可在输入循环中捕获后提示重试。",
+    "answer": "Value|ValueError",
+    "explanation": "int('abc') 抛出 ValueError。应捕获这个具体异常并处理，不要用空 except 隐藏所有错误。"
+  }
+]

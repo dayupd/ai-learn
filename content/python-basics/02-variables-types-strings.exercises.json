@@ -1,0 +1,22 @@
+[
+  {
+    "type": "choice",
+    "question": "需要把用户输入的字符串 '18' 转换为整数参与加法，应该使用？",
+    "options": ["float('18')", "int('18')", "str('18')", "bool('18')"],
+    "answer": "1",
+    "explanation": "int('18') 得到整数 18。若输入内容不是合法整数，例如 'abc'，转换会抛出 ValueError。"
+  },
+  {
+    "type": "choice",
+    "question": "对于 word = 'Python'，word[0:3] 的结果是？",
+    "options": ["Pyth", "Pyt", "yth", "hon"],
+    "answer": "1",
+    "explanation": "切片包含起点 0，不包含终点 3，因此取索引 0、1、2，即 Pyt。"
+  },
+  {
+    "type": "fill",
+    "question": "字符串 name = '  Ann  ' 调用 name.______() 可以返回去掉两端空白的新字符串。",
+    "answer": "strip",
+    "explanation": "strip() 返回去除两端空白的新字符串。字符串不可变，若要保留结果，可写 name = name.strip()。"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "要把 std::unique_ptr<Book> first 的所有权转移给 second，正确做法是？",
+    "options": [
+      "auto second = first;",
+      "auto second = std::move(first);",
+      "auto second = first.get();",
+      "delete first.get();"
+    ],
+    "answer": "1",
+    "explanation": "unique_ptr 禁止复制，只能用 std::move 显式转移。转移后 first 通常为空，second 接管所有权；get() 不产生所有权。"
+  },
+  {
+    "type": "choice",
+    "question": "两个对象通过 shared_ptr 互相强引用形成环，常见的改进办法是？",
+    "options": [
+      "把其中一个方向改成 weak_ptr",
+      "对 get() 的结果 delete",
+      "再复制更多 shared_ptr",
+      "改成永远不解引用 nullptr"
+    ],
+    "answer": "0",
+    "explanation": "weak_ptr 只观察、不延长对象生存期，可用于打破共享所有权环。使用时通过 lock() 获取临时 shared_ptr。"
+  },
+  {
+    "type": "fill",
+    "question": "只需要读取一个由 unique_ptr 管理的对象、不涉及所有权时，函数通常优先接收对象的 const 引用或观察指针，而不是接收智能指针的 ______ 转移。",
+    "answer": "所有权",
+    "explanation": "观察接口不需要表达所有权转移。直接接收 const T& 更简单通用；只有函数确实接管或共享生存期时才需要智能指针参数。"
+  }
+]

@@ -1,0 +1,27 @@
+[
+  {
+    "type": "choice",
+    "question": "下面哪一行会创建一个初始值为 19.9、创建后不允许再赋值的 double 变量？",
+    "options": [
+      "double price{19.9};",
+      "const double price{19.9};",
+      "int price{19.9};",
+      "std::string price{19.9};"
+    ],
+    "answer": "1",
+    "explanation": "double 与 19.9 的类型匹配，const 表示创建后不能再赋值。int 不适合保存 19.9；std::string 的初始化内容应是文字。"
+  },
+  {
+    "type": "choice",
+    "question": "表达式 5 / 2 的结果是什么？",
+    "options": ["2", "2.5", "2.0", "编译错误"],
+    "answer": "0",
+    "explanation": "5 和 2 都是 int，因此执行整数除法，结果 2.5 的小数部分被舍弃，得到 2。若写成 5.0 / 2，结果才是 2.5。"
+  },
+  {
+    "type": "fill",
+    "question": "写出完整名称：从标准输入读取数据时，通常使用对象 ______。",
+    "answer": "std::cin|cin",
+    "explanation": "完整名称是 std::cin，例如 std::cin >> age;。std::cout 负责输出，std::cin 负责输入，两者的方向不要记反。"
+  }
+]

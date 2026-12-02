@@ -1,0 +1,27 @@
+[
+  {
+    "type": "choice",
+    "question": "一个独立的 C++ 程序运行时，从哪个函数开始执行？",
+    "options": ["std::cout", "main", "#include", "return"],
+    "answer": "1",
+    "explanation": "main 是程序入口。std::cout 用于输出，#include 引入声明，return 用来从函数返回。"
+  },
+  {
+    "type": "choice",
+    "question": "在 Windows 的 GCC 环境中，哪条命令会按 C++17 标准把 hello.cpp 编译成 hello.exe？",
+    "options": [
+      "g++ hello.cpp -run hello.exe",
+      "g++ -std=c++17 hello.cpp -o hello.exe",
+      "g++ -o hello.cpp hello.exe",
+      "g++ --version hello.cpp"
+    ],
+    "answer": "1",
+    "explanation": "-std=c++17 指定语言标准，hello.cpp 是输入源文件，-o hello.exe 指定输出的可执行文件名。修改源代码后需要重新编译。"
+  },
+  {
+    "type": "fill",
+    "question": "写出头文件名：使用 std::cout 前，需要通过 #include 引入头文件 ______。",
+    "answer": "iostream|<iostream>",
+    "explanation": "完整写法是 #include <iostream>。这一行以 # 开头，末尾不写分号。"
+  }
+]

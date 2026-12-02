@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "要验证 divide(1, 0) 按设计抛出 ValueError，pytest 中应使用？",
+    "options": [
+      "print(divide(1, 0))",
+      "with pytest.raises(ValueError): divide(1, 0)",
+      "assert divide(1, 0) == 0",
+      "忽略该测试"
+    ],
+    "answer": "1",
+    "explanation": "pytest.raises 会把预期异常作为可断言行为；若未抛出或抛出不同类型，测试失败。"
+  },
+  {
+    "type": "choice",
+    "question": "为什么文件读写测试应使用 pytest 的 tmp_path？",
+    "options": [
+      "它会自动修复所有业务错误",
+      "它提供独立临时目录，避免污染真实数据并提高测试隔离性",
+      "它让测试依赖固定执行顺序",
+      "它用来保存真实 API Key"
+    ],
+    "answer": "1",
+    "explanation": "tmp_path 为测试提供独立临时位置，每个测试可独立创建和验证文件，不依赖真实用户目录。"
+  },
+  {
+    "type": "fill",
+    "question": "可能包含数据库密码或 API Key 的本地环境文件 ______ 应加入 .gitignore，不能提交。",
+    "answer": ".env",
+    "explanation": ".env 常用于本地私密配置，应忽略。若密钥已被提交，应立即吊销更换；仅从最新版本删除不等于历史泄露消失。"
+  }
+]

@@ -1,0 +1,27 @@
+[
+  {
+    "type": "choice",
+    "question": "需要给每条订单明细添加其所属门店的总销售额，同时保留原行数，应使用？",
+    "options": [
+      "groupby('store')['amount'].transform('sum')",
+      "groupby('store')['amount'].sum() 后直接赋给原列",
+      "drop_duplicates()",
+      "merge 任意重复键"
+    ],
+    "answer": "0",
+    "explanation": "transform 返回与原始行对齐的组内结果；agg/sum 则每组通常只返回一个汇总值。"
+  },
+  {
+    "type": "choice",
+    "question": "订单表连接客户表时，预期一个客户对应多张订单、客户 ID 在客户表唯一，应设置？",
+    "options": ["validate='one_to_one'", "validate='many_to_one'", "validate='many_to_many'", "不需要验证"],
+    "answer": "1",
+    "explanation": "many_to_one 明确左表订单多、右表客户唯一，可防止客户表键重复造成行数和金额膨胀。"
+  },
+  {
+    "type": "fill",
+    "question": "merge 后需要查看每行来自左表、右表还是双方匹配，可设置 ______=True 并检查 _merge。",
+    "answer": "indicator",
+    "explanation": "indicator=True 生成 _merge 列，可通过 value_counts 检查 left_only、right_only 和 both 的数量。"
+  }
+]

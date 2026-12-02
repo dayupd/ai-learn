@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "对于 template <typename T> T larger(T a, T b)，调用 larger(3, 2.5) 通常会怎样？",
+    "options": [
+      "两个参数自动使用完全无关的模板类型",
+      "因为共用同一个 T，推导可能冲突而失败",
+      "永远返回字符串",
+      "运行时一定会抛异常"
+    ],
+    "answer": "1",
+    "explanation": "两个参数共用 T，int 与 double 会给出冲突的推导。可以明确设计转换或显式指定 larger<double>(3, 2.5)，但要理解其语义。"
+  },
+  {
+    "type": "choice",
+    "question": "关于 Box<int> 和 Box<std::string>，哪项正确？",
+    "options": [
+      "它们是同一类型，只是名字不同",
+      "它们是类模板实例化出的不同类型",
+      "它们必须通过虚函数才能使用",
+      "它们不能保存在头文件"
+    ],
+    "answer": "1",
+    "explanation": "Box 是类模板，Box<int> 和 Box<std::string> 是编译器根据模板生成的不同具体类型。"
+  },
+  {
+    "type": "fill",
+    "question": "编译器依据模板和给定类型生成具体代码的过程称为模板 ______。",
+    "answer": "实例化",
+    "explanation": "例如使用 vector<int> 时，编译器会实例化对应类型。模板相关错误常在实例化时暴露，因此报错中会包含具体类型。"
+  }
+]

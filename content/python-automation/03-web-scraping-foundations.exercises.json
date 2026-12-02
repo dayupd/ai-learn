@@ -1,0 +1,27 @@
+[
+  {
+    "type": "choice",
+    "question": "目标页面要求登录且网站明确禁止自动采集，正确处理是？",
+    "options": [
+      "伪造 Cookie 绕过登录",
+      "停止采集，寻找官方 API、授权或合法数据来源",
+      "提高并发绕过限制",
+      "把 User-Agent 改成别人身份"
+    ],
+    "answer": "1",
+    "explanation": "技术可访问不等于获得授权。应尊重访问控制、条款、隐私和版权，本课程不教授绕过反爬或登录限制。"
+  },
+  {
+    "type": "choice",
+    "question": "把网页中的相对链接转为绝对链接，推荐使用？",
+    "options": ["urljoin(response.url, href)", "简单字符串拼接", "eval(href)", "删除所有查询参数"],
+    "answer": "0",
+    "explanation": "urljoin 按基准 URL 正确处理相对路径。还应检查 scheme 和 hostname，限制采集范围。"
+  },
+  {
+    "type": "fill",
+    "question": "BeautifulSoup 的 select_one 找不到节点时会返回 ______，使用前应检查。",
+    "answer": "None",
+    "explanation": "直接对 None 调用 get_text 或 get 会产生 AttributeError。页面结构变化时应给出明确解析错误。"
+  }
+]

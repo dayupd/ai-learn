@@ -40,12 +40,12 @@ export default async function Home({ searchParams }: {
           </nav>
         </div>
         <div className="course-grid">
-          {courses.filter(course => level === "全部" || course.level === level).map(course => {
+          {courses.filter(course => level === "全部" || course.level === level || course.level === "入门到进阶").map(course => {
             const stat = progress?.get(course.slug);
             return (
               <Link key={course.id} href={`/courses/${course.slug}`} className="course-card" data-course={course.slug}>
                 <div className="course-art" aria-hidden="true" style={labels[course.slug] ? { backgroundImage: `url(/course-art/${course.slug}.svg)` } : undefined}>
-                  <span>{labels[course.slug]}</span>
+                  <span>{labels[course.slug] ?? (course.slug.startsWith("python-") ? "PYTHON" : course.title)}</span>
                 </div>
                 <div className="course-copy">
                   <h2>{course.title}</h2><p>{course.description}</p>

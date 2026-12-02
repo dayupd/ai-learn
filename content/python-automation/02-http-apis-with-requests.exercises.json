@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "为什么每个 Requests 网络请求都应设置 timeout？",
+    "options": [
+      "为了让响应自动变成 JSON",
+      "避免连接或读取无限等待，卡住整个自动化任务",
+      "为了关闭证书验证",
+      "为了隐藏 API Token"
+    ],
+    "answer": "1",
+    "explanation": "网络可能长期无响应，连接和读取超时可让任务失败得可控，再按错误类型决定是否重试。"
+  },
+  {
+    "type": "choice",
+    "question": "遇到企业私有 CA 证书不受信任时，正确处理是？",
+    "options": [
+      "verify=False 永久关闭验证",
+      "配置正确的 CA Bundle，并保护证书链验证",
+      "把密码放进 URL",
+      "忽略 401"
+    ],
+    "answer": "1",
+    "explanation": "关闭 TLS 验证会失去对中间人攻击的重要防护。私有 CA 应正确配置信任，而不是关闭验证。"
+  },
+  {
+    "type": "fill",
+    "question": "调用 response.______() 可对 HTTP 4xx/5xx 抛出 HTTPError，但响应 JSON 结构仍需另行校验。",
+    "answer": "raise_for_status",
+    "explanation": "raise_for_status 检查 HTTP 状态类别；200 响应仍可能是错误 HTML、缺字段 JSON 或空列表。"
+  }
+]

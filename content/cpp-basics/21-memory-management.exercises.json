@@ -1,0 +1,27 @@
+[
+  {
+    "type": "choice",
+    "question": "对于 int* values = new int[10]{};，匹配的释放方式是？",
+    "options": ["free(values);", "delete values;", "delete[] values;", "不需要考虑释放方式"],
+    "answer": "2",
+    "explanation": "new[] 必须与 delete[] 配对。现代代码通常直接用 std::vector<int> values(10)，避免手工管理。"
+  },
+  {
+    "type": "choice",
+    "question": "为什么不能把 malloc 得到的内存直接当成已经构造好的 std::string 使用？",
+    "options": [
+      "malloc 只能分配一个字节",
+      "malloc 只提供原始存储，不调用 string 构造函数",
+      "string 不能包含字符",
+      "free 会自动执行 string 的所有操作"
+    ],
+    "answer": "1",
+    "explanation": "C++ 对象除了存储还涉及构造、析构和生存期规则。malloc/free 不会替非平凡对象完成这些操作。"
+  },
+  {
+    "type": "fill",
+    "question": "对象销毁后仍通过旧地址访问，这种地址或指针被称为 ______ 指针。",
+    "answer": "悬垂|悬垂指针",
+    "explanation": "悬垂指针指向的对象已不在生存期内。它可能偶尔看似可读，但行为未定义，应通过明确所有权和生存期预防。"
+  }
+]

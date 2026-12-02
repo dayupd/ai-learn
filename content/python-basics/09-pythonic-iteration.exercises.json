@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "关于生成器函数中的 yield，哪项正确？",
+    "options": [
+      "调用函数时会立即把全部数据存入列表",
+      "生成器按需逐次产生值，通常只能向前消费一次",
+      "yield 只能返回数字",
+      "生成器会随机访问任意位置"
+    ],
+    "answer": "1",
+    "explanation": "yield 暂停并产出一个值，下次从原位置继续。它适合流式处理，但不同于可重复随机访问的列表。"
+  },
+  {
+    "type": "choice",
+    "question": "编写通用装饰器时，为什么推荐 functools.wraps？",
+    "options": [
+      "它自动提高所有函数速度",
+      "它保留原函数名、docstring 等元数据",
+      "它把参数全部改成列表",
+      "它禁止函数返回结果"
+    ],
+    "answer": "1",
+    "explanation": "wraps 避免包装后函数名等信息都变成 wrapper，有利于调试、文档和工具识别；原函数结果仍需 wrapper 显式返回。"
+  },
+  {
+    "type": "fill",
+    "question": "列表推导式 squares = [n * n for n ______ numbers] 中，空白处应填关键字。",
+    "answer": "in",
+    "explanation": "for n in numbers 遍历 numbers 中的元素。推导式适合简单转换；条件与嵌套过于复杂时应改回普通循环。"
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "type": "choice",
+    "question": "执行 first = [1, 2]; second = first; second.append(3) 后，first 是什么？",
+    "options": ["[1, 2]", "[1, 2, 3]", "None", "报错，因为列表不能 append"],
+    "answer": "1",
+    "explanation": "second = first 只创建指向同一列表的另一个名字，没有复制。需要独立浅副本可使用 first.copy()。"
+  },
+  {
+    "type": "choice",
+    "question": "读取字典 data 中可能不存在的键 'score'，希望缺失时得到 0，应该使用？",
+    "options": ["data['score'] 永远安全", "data.get('score', 0)", "data.append('score')", "data.sort('score')"],
+    "answer": "1",
+    "explanation": "dict.get(key, default) 在键不存在时返回默认值；data[key] 在键不存在时会抛出 KeyError。"
+  },
+  {
+    "type": "fill",
+    "question": "需要保存不重复成员并执行交集、并集等操作时，通常使用内置类型 ______。",
+    "answer": "set|集合",
+    "explanation": "set 用于唯一成员、成员判断及集合运算。它不应被当作保持业务排序的列表替代品。"
+  }
+]

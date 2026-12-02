@@ -1,0 +1,27 @@
+[
+  {
+    "type": "choice",
+    "question": "要判断变量 score 是否等于 100，应该写哪个条件？",
+    "options": ["score = 100", "score == 100", "score := 100", "score === 100"],
+    "answer": "1",
+    "explanation": "== 用于相等比较；= 是赋值。C++ 不使用 := 或 ===。"
+  },
+  {
+    "type": "choice",
+    "question": "下面哪个循环会恰好输出 1、2、3、4、5？",
+    "options": [
+      "for (int i{1}; i < 5; ++i)",
+      "for (int i{0}; i <= 5; ++i)",
+      "for (int i{1}; i <= 5; ++i)",
+      "for (int i{5}; i <= 1; ++i)"
+    ],
+    "answer": "2",
+    "explanation": "i 从 1 开始，每次增加 1，只要 i <= 5 就继续，因此恰好覆盖 1 到 5。写循环时要同时检查起点、终点和更新。"
+  },
+  {
+    "type": "fill",
+    "question": "整数表达式 7 % 3 的结果是 ______。",
+    "answer": "1",
+    "explanation": "% 是整数取余。7 除以 3 得商 2、余数 1，所以结果是 1。它常用于奇偶判断和周期性分组。"
+  }
+]

@@ -1,15 +1,18 @@
-// seed = 种子数据：把 content/ 目录下的 Markdown 文件灌进数据库
+// seed = 种子数据：把 content/ 目录下的 Markdown 文件新增或更新到数据库
 // 运行方式：pnpm db:seed
 //
-// 设计说明：内容以「文件」为准，数据库只是它的投影。
-// 为什么这么做：
-//   1. Markdown 文件可以进 git，谁改了什么一目了然
-//   2. 写内容的人（内容线）只需要往目录里丢 .md 文件，不用碰代码
-//   3. 数据库坏了、换库了，重新 seed 一次就恢复
+// 设计说明：内容文件是新增、更新课程内容的来源，可以进 git，谁改了什么一目了然。
+// 写内容的人只需要往目录里丢 .md 文件，不用碰页面代码。
+//
+// 这里绝不能先清空 Course / Chapter：Exercise 和 Attempt 都有级联删除，
+// 删章节会连同用户的作答记录、错题本和学习进度一起删掉。
+// 因此统一按稳定的 slug / 题号 upsert（存在就更新，不存在就创建）。
+// 另外，文件里消失的内容也不会自动从数据库删除，避免改 slug 时误删学习记录；
+// 如果确实要下线课程或章节，应另外走带确认的删除流程。
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 const CONTENT_DIR = join(process.cwd(), "content");
@@ -98,44 +101,113 @@ const courseMeta = [
   {
     slug: "cpp-basics",
     title: "C++ 语言",
-    description: "从零开始学 C++。",
+    description: "从基础语法到现代 C++、STL、内存管理和多线程，用练习与项目完成一次系统学习。",
+    level: "入门到进阶",
+    minutes: 3600,
+  },
+  {
+    slug: "python-basics",
+    title: "Python 系统学习",
+    description: "从语法、数据结构和函数，到文件、测试与项目发布，用完整项目建立独立开发能力。",
     level: "入门",
-    minutes: 60,
+    minutes: 1800,
+  },
+  {
+    slug: "python-data-analysis",
+    title: "Python 数据分析",
+    description: "以 Python 系统学习为基础，掌握 NumPy、pandas、数据清洗、可视化、统计与 SQL，完成销售分析项目。",
+    level: "进阶",
+    minutes: 1500,
+  },
+  {
+    slug: "python-web-backend",
+    title: "Python Web 后端",
+    description: "从 HTTP 与 FastAPI 到数据库、认证、安全、测试和部署，完成可上线的后端服务。",
+    level: "进阶",
+    minutes: 2100,
+  },
+  {
+    slug: "python-automation",
+    title: "Python 自动化与爬虫",
+    description: "学习文件与 Excel、API、合规采集、浏览器自动化、调度重试和报告流水线，解决真实办公任务。",
+    level: "进阶",
+    minutes: 1500,
+  },
+  {
+    slug: "python-machine-learning",
+    title: "Python 机器学习",
+    description: "从数据拆分、监督学习和评估，到 Pipeline、PyTorch 与可复现项目，建立严谨的机器学习工作流。",
+    level: "进阶",
+    minutes: 2100,
   },
 ];
 
 async function main() {
-  // 先删干净，反复运行也不会插入重复数据。
-  // 注意：Chapter 被外键挂着，所以先删子表再删父表。
-  await prisma.chapter.deleteMany();
-  await prisma.course.deleteMany();
-
   for (const meta of courseMeta) {
     const chapters = loadChapters(meta.slug);
 
-    await prisma.course.create({
-      data: {
-        ...meta,
-        chapters: {
-          create: chapters.map((chapter) => ({
-            slug: chapter.slug,
-            title: chapter.title,
-            order: chapter.order,
-            content: chapter.content,
-            exercises: {
-              create: chapter.exercises.map((exercise, index) => ({
-                order: index + 1,
-                type: exercise.type,
-                question: exercise.question,
-                options: exercise.options ?? undefined,
-                answer: exercise.answer,
-                explanation: exercise.explanation,
-              })),
-            },
-          })),
-        },
+    // slug 是课程的稳定身份。重复执行只更新课程信息，不会新建重复课程。
+    const course = await prisma.course.upsert({
+      where: { slug: meta.slug },
+      update: {
+        title: meta.title,
+        description: meta.description,
+        level: meta.level,
+        minutes: meta.minutes,
       },
+      create: meta,
     });
+
+    for (const chapter of chapters) {
+      // 同一门课内用 slug 识别章节，正文更新不会影响其练习和作答记录。
+      const savedChapter = await prisma.chapter.upsert({
+        where: {
+          courseId_slug: {
+            courseId: course.id,
+            slug: chapter.slug,
+          },
+        },
+        update: {
+          title: chapter.title,
+          order: chapter.order,
+          content: chapter.content,
+        },
+        create: {
+          courseId: course.id,
+          slug: chapter.slug,
+          title: chapter.title,
+          order: chapter.order,
+          content: chapter.content,
+        },
+      });
+
+      // 练习目前以「章节 + 题号」为稳定身份；已有章节的新题请追加到末尾，
+      // 不要插入或调换旧题顺序，否则旧作答会对应到另一道题。
+      for (const [index, exercise] of chapter.exercises.entries()) {
+        const exerciseData = {
+          type: exercise.type,
+          question: exercise.question,
+          options: exercise.options ?? Prisma.DbNull,
+          answer: exercise.answer,
+          explanation: exercise.explanation,
+        };
+
+        await prisma.exercise.upsert({
+          where: {
+            chapterId_order: {
+              chapterId: savedChapter.id,
+              order: index + 1,
+            },
+          },
+          update: exerciseData,
+          create: {
+            chapterId: savedChapter.id,
+            order: index + 1,
+            ...exerciseData,
+          },
+        });
+      }
+    }
   }
 
   const totalCourses = await prisma.course.count();

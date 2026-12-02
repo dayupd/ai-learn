@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "为什么不应让 get_user、create_order_item 等每个小函数都独立 commit？",
+    "options": [
+      "commit 会删除表",
+      "外层业务组合时可能部分已提交，破坏整体事务边界",
+      "Session 不能查询",
+      "因为 SQLAlchemy 不支持事务"
+    ],
+    "answer": "1",
+    "explanation": "提交边界应由完整业务操作控制。多个小函数共享 Session 并参与外层事务，才能在任一步失败时整体回滚。"
+  },
+  {
+    "type": "choice",
+    "question": "关于 Alembic autogenerate，哪项正确？",
+    "options": [
+      "生成后无需审查，任何重命名和数据迁移都能完美识别",
+      "必须人工审查，并在接近生产的数据库副本测试",
+      "生产环境只需 create_all，不需要迁移",
+      "迁移成功后数据一定可无损 downgrade"
+    ],
+    "answer": "1",
+    "explanation": "自动生成只提供草案，重命名、约束语义和数据回填常需人工处理。代码回滚也不等于数据能无损恢复。"
+  },
+  {
+    "type": "fill",
+    "question": "FastAPI 中通常每个请求创建独立 ______，结束时关闭，而不是全局共享同一个工作单元。",
+    "answer": "Session|session|数据库会话",
+    "explanation": "Session 表示工作单元并包含事务状态，全局共享会串扰请求。依赖注入可提供请求级生命周期。"
+  }
+]

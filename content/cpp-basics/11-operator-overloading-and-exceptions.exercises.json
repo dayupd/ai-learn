@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "为自定义 Duration 实现 duration1 + duration2 时，哪种设计最符合直觉？",
+    "options": [
+      "修改左操作数并清空右操作数",
+      "不修改两个操作数，返回新的 Duration",
+      "顺便把所有数据写入网络",
+      "让 + 表示删除对象"
+    ],
+    "answer": "1",
+    "explanation": "加法运算符应保持自然语义：只读两个操作数并产生新结果。隐藏副作用或借用 + 做无关操作会让代码难以理解和维护。"
+  },
+  {
+    "type": "choice",
+    "question": "捕获 std::invalid_argument 时，常见且合适的写法是？",
+    "options": [
+      "catch (std::invalid_argument error)",
+      "catch (const std::invalid_argument& error)",
+      "catch (int error)",
+      "catch {}"
+    ],
+    "answer": "1",
+    "explanation": "按 const 引用捕获可避免复制并保留多态行为。捕获具体异常类型也比无条件吞掉所有异常更清楚。"
+  },
+  {
+    "type": "fill",
+    "question": "异常沿调用链传播时，经过作用域会自动析构已构造的局部对象，这个过程称为栈 ______。",
+    "answer": "展开",
+    "explanation": "栈展开会执行局部对象析构，因此 RAII 能在异常路径自动释放文件、锁和内存等资源。"
+  }
+]

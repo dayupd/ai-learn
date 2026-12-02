@@ -1,0 +1,27 @@
+[
+  {
+    "type": "choice",
+    "question": "关于容器的 begin() 和 end()，哪项正确？",
+    "options": [
+      "end() 指向最后一个元素，可以直接解引用",
+      "范围是 [begin(), end())，end() 是尾后位置",
+      "空容器不能比较 begin() 和 end()",
+      "begin() 总是等于 nullptr"
+    ],
+    "answer": "1",
+    "explanation": "STL 范围通常是左闭右开，包含 begin，不包含 end。空容器 begin()==end()，算法可自然处理空范围。"
+  },
+  {
+    "type": "choice",
+    "question": "std::find(first, last, value) 没有找到元素时返回什么？",
+    "options": ["nullptr", "first", "last", "-1"],
+    "answer": "2",
+    "explanation": "std::find 返回尾后迭代器 last 表示未找到，因此常用 found != values.end() 判断是否成功。"
+  },
+  {
+    "type": "fill",
+    "question": "用迭代器删除 vector 当前元素时，通常写成 it = values.______(it);，并利用返回的下一有效位置继续遍历。",
+    "answer": "erase",
+    "explanation": "erase 返回指向被删元素之后位置的迭代器。删除分支不能再额外 ++it，否则可能跳过元素或使用失效位置。"
+  }
+]

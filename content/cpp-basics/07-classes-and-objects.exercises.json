@@ -1,0 +1,27 @@
+[
+  {
+    "type": "choice",
+    "question": "类中一个只读取成员、不修改对象的成员函数，较合适的声明是？",
+    "options": ["int value();", "int value() const;", "const int value;", "static void value();"],
+    "answer": "1",
+    "explanation": "函数参数列表后的 const 表示这是只读成员函数，常量对象也可以调用它。返回类型前的 const 表达的是另一回事。"
+  },
+  {
+    "type": "choice",
+    "question": "关于构造函数和成员初始化列表，哪项推荐写法更合理？",
+    "options": [
+      "Counter(int x) : value_{x} {}",
+      "Counter(int x) { value_ = x; } 总是更高效",
+      "构造函数必须返回 int",
+      "成员初始化列表只能用于 const 成员"
+    ],
+    "answer": "0",
+    "explanation": "成员初始化列表直接构造成员，是通用推荐习惯；对 const、引用等成员更是必要。构造函数没有返回类型。"
+  },
+  {
+    "type": "fill",
+    "question": "为了让类的内部数据默认不能被外部直接访问，class 中成员默认访问权限是 ______。",
+    "answer": "private",
+    "explanation": "class 默认 private，struct 默认 public。封装的目的在于保护对象约束，而不是机械地为每个字段生成 getter/setter。"
+  }
+]

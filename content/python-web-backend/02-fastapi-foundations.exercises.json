@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "为什么用户创建模型 UserCreate 和响应模型 UserPublic 应分开？",
+    "options": [
+      "为了接收密码但避免在响应中暴露密码或哈希",
+      "因为所有响应都必须是字符串",
+      "为了自动完成数据库迁移",
+      "因为 FastAPI 不支持类型提示"
+    ],
+    "answer": "0",
+    "explanation": "输入需要敏感字段，输出通常不应包含它们。分离模型还能清楚表达创建、更新和读取各自不同的字段规则。"
+  },
+  {
+    "type": "choice",
+    "question": "在 async def 路由中直接调用慢速同步数据库驱动，通常会怎样？",
+    "options": [
+      "自动获得非阻塞能力",
+      "仍可能阻塞事件循环，影响其他请求",
+      "自动使用 GPU",
+      "数据库事务必然成功"
+    ],
+    "answer": "1",
+    "explanation": "async 只提供协作式异步语法，不会把阻塞调用变成非阻塞。应使用异步驱动、合适同步路由或明确的线程池方案。"
+  },
+  {
+    "type": "fill",
+    "question": "FastAPI 中通过 ______(get_current_user) 等形式把认证、数据库 Session 等共享能力注入路由。",
+    "answer": "Depends",
+    "explanation": "Depends 是依赖注入入口。真实认证依赖必须验证会话或令牌，不能接受客户端请求中自报的用户 ID 作为身份。"
+  }
+]

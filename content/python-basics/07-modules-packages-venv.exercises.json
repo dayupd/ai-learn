@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "if __name__ == '__main__': 的主要作用是什么？",
+    "options": [
+      "让所有函数执行两遍",
+      "让直接运行与作为模块导入时可以采用不同入口行为",
+      "自动安装第三方依赖",
+      "禁止其他文件导入该模块"
+    ],
+    "answer": "1",
+    "explanation": "直接运行时 __name__ 为 '__main__'，被导入时通常是模块名。因此可把演示或程序入口放在保护块中，避免导入副作用。"
+  },
+  {
+    "type": "choice",
+    "question": "为什么项目通常不提交 .venv，而提交 requirements.txt？",
+    "options": [
+      "虚拟环境平台相关且体积大，依赖清单可用于重建",
+      "requirements.txt 包含所有解释器二进制",
+      ".venv 中不能有包",
+      "提交虚拟环境会自动写代码"
+    ],
+    "answer": "0",
+    "explanation": "虚拟环境与本机路径、平台和 Python 版本相关。代码配合依赖清单更便于在另一台机器重建环境。"
+  },
+  {
+    "type": "fill",
+    "question": "为了让 pip 明确对应当前虚拟环境的 Python，推荐运行 python -m ______ install pytest。",
+    "answer": "pip",
+    "explanation": "python -m pip 使用当前 python 启动 pip，降低系统中有多个 Python 时安装到错误环境的概率。"
+  }
+]

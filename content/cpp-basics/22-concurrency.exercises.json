@@ -1,0 +1,27 @@
+[
+  {
+    "type": "choice",
+    "question": "std::thread 对象销毁时仍处于 joinable 状态，通常会怎样？",
+    "options": ["自动安全分离并保证局部变量存活", "调用 std::terminate", "自动把结果写入文件", "什么都不发生"],
+    "answer": "1",
+    "explanation": "std::thread 销毁前通常需要 join 或明确 detach。入门代码优先 join；C++20 jthread 提供更自动的停止与等待机制。"
+  },
+  {
+    "type": "choice",
+    "question": "多个线程需要同时维护‘账户余额 + 交易次数’这两个必须一致的状态，通常更合适的是？",
+    "options": [
+      "只把每个变量分别改成 atomic，不考虑组合不变量",
+      "用同一互斥锁保护这组状态和不变量",
+      "让所有线程随机访问",
+      "把 join 改成 detach"
+    ],
+    "answer": "1",
+    "explanation": "原子变量适合独立简单状态；多个值必须一起保持一致时，通常用互斥锁保护整组操作。"
+  },
+  {
+    "type": "fill",
+    "question": "条件变量等待状态时，推荐使用带谓词的 wait 并循环检查，以处理虚假唤醒和状态变化，而不是只依赖一次 ______。",
+    "answer": "通知|唤醒",
+    "explanation": "通知本身不保证业务条件仍成立。wait(lock, predicate) 会在重新获得锁后验证条件，是更可靠的使用方式。"
+  }
+]

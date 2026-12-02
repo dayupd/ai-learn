@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "为什么解析 JSON 不应使用 eval？",
+    "options": [
+      "eval 会把内容当 Python 代码执行，不可信输入可能带来安全风险",
+      "json.loads 只能处理英文",
+      "eval 会自动检查金额范围",
+      "JSON 不能包含布尔值"
+    ],
+    "answer": "0",
+    "explanation": "JSON 是数据格式，应使用 json.loads。eval 执行 Python 表达式，不能把不可信输入当代码运行。"
+  },
+  {
+    "type": "choice",
+    "question": "使用 csv 模块打开文本文件时，常见推荐参数组合是？",
+    "options": [
+      "encoding='utf-8', newline=''",
+      "encoding=None, newline 永远省略",
+      "mode='binary', 再按逗号 split",
+      "只使用 eval"
+    ],
+    "answer": "0",
+    "explanation": "明确 UTF-8 保证文本编码，newline='' 是 csv 模块推荐方式。csv 解析器还会处理逗号、引号等转义。"
+  },
+  {
+    "type": "fill",
+    "question": "在记录异常并希望附带完整调用栈时，可在 except 块中使用 logger.______('处理失败')。",
+    "answer": "exception",
+    "explanation": "logger.exception 会在异常处理块中记录错误及堆栈。若当前层无法恢复，记录后应重新抛出，而不是静默吞掉。"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "ColumnTransformer 在混合类型表格中的主要作用是？",
+    "options": [
+      "对不同列组应用不同预处理，再把结果交给模型",
+      "自动选择测试集最高分的模型",
+      "把所有类别转换成有大小意义的整数",
+      "自动删除测试集"
+    ],
+    "answer": "0",
+    "explanation": "数值列可填补和缩放，类别列可填补和 One-Hot 编码。与模型放入 Pipeline 后，可在训练折正确拟合。"
+  },
+  {
+    "type": "choice",
+    "question": "OneHotEncoder(handle_unknown='ignore') 遇到训练未见类别时会怎样？",
+    "options": [
+      "自动重新训练模型",
+      "通常编码为全零，可继续推理，但应监控未知类别比例",
+      "保证预测完全准确",
+      "自动赋予正确业务类别"
+    ],
+    "answer": "1",
+    "explanation": "ignore 提供容错而非语义理解，全零可能降低预测质量。应记录并检查数据漂移或映射问题。"
+  },
+  {
+    "type": "fill",
+    "question": "joblib 和 pickle 模型文件应从可信来源加载，因为反序列化不可信文件可能执行任意 ______。",
+    "answer": "代码",
+    "explanation": "不要把不可信模型文件当普通数据加载。使用受控模型仓库、权限和必要校验保护推理环境。"
+  }
+]

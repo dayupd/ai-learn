@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "查询 /orders/{order_id} 时只检查用户登录、不检查订单所有者，主要风险是？",
+    "options": [
+      "IDOR：用户修改 ID 读取或修改他人订单",
+      "自动提高性能",
+      "密码自动哈希",
+      "CORS 自动关闭"
+    ],
+    "answer": "0",
+    "explanation": "认证只确认身份，授权必须确认该身份能访问目标对象。查询应包含 Order.user_id == current_user.id 或明确管理员规则。"
+  },
+  {
+    "type": "choice",
+    "question": "关于密码存储，哪项正确？",
+    "options": [
+      "使用成熟库的 Argon2id 等密码哈希，不记录明文和哈希",
+      "直接用 MD5 即可",
+      "自己拼接固定盐并 SHA256 一次",
+      "把密码存进 JWT 便于找回"
+    ],
+    "answer": "0",
+    "explanation": "密码需要专门、可配置、抗暴力破解的哈希方案。密码和哈希都不应进入日志或响应，也不能放入 JWT。"
+  },
+  {
+    "type": "fill",
+    "question": "生产环境会话 Cookie 应开启 HttpOnly、合适 SameSite，并在 HTTPS 下开启 ______ 属性。",
+    "answer": "Secure|secure",
+    "explanation": "Secure 让 Cookie 仅通过 HTTPS 发送。它不能替代 CSRF 防护、服务端授权或会话过期管理。"
+  }
+]

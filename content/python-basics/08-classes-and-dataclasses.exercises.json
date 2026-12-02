@@ -1,0 +1,27 @@
+[
+  {
+    "type": "choice",
+    "question": "定义实例方法 def deposit(self, amount) 时，self 表示什么？",
+    "options": ["当前调用方法的实例", "整个硬盘的共享对象", "pip 环境", "函数返回值"],
+    "answer": "0",
+    "explanation": "调用 account.deposit(50) 时，account 会作为 self 传入，方法因此能访问和修改当前实例的状态。"
+  },
+  {
+    "type": "choice",
+    "question": "dataclass 中字段 items: list[str] 需要每个实例默认获得独立空列表，应写为？",
+    "options": [
+      "items = []",
+      "items: list[str] = field(default_factory=list)",
+      "items: list = None 且永不处理",
+      "items = global_list"
+    ],
+    "answer": "1",
+    "explanation": "default_factory=list 会在每次创建实例时调用 list，生成独立列表，避免共享可变默认值。"
+  },
+  {
+    "type": "fill",
+    "question": "dataclass 自动生成的 __init__ 完成后，需要校验字段时可在特殊方法 __________ 中执行。",
+    "answer": "__post_init__|post_init|__post_init__()",
+    "explanation": "__post_init__ 可用于生成初始化后的额外校验或派生字段处理，例如拒绝负金额。"
+  }
+]

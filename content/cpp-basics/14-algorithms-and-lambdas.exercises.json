@@ -1,0 +1,27 @@
+[
+  {
+    "type": "choice",
+    "question": "需要让 Lambda 保存局部变量 threshold 的一份独立副本，应使用哪种捕获？",
+    "options": ["[threshold]", "[&threshold]", "[&]", "[]"],
+    "answer": "0",
+    "explanation": "[threshold] 按值捕获副本；[&threshold] 引用原对象，要求调用 Lambda 时原对象仍存活。显式捕获通常比默认捕获更清楚。"
+  },
+  {
+    "type": "choice",
+    "question": "使用 std::accumulate 计算 double 平均值时，为什么常把初始值写成 0.0？",
+    "options": [
+      "为了让容器自动扩容",
+      "初始值会参与确定累加类型，避免按 int 累加",
+      "为了关闭所有警告",
+      "为了把结果改成字符串"
+    ],
+    "answer": "1",
+    "explanation": "accumulate 的初始值类型会影响累计计算。0.0 使用 double，0 则使用 int；处理小数结果时这个区别很重要。"
+  },
+  {
+    "type": "fill",
+    "question": "std::transform 向已经具有足够元素的输出容器写入结果时，不会自动替输出容器 ______。",
+    "answer": "扩容|增加元素|分配空间",
+    "explanation": "transform 不会自动扩容。可以先创建 output(input.size())，或在理解插入迭代器后使用 back_inserter。"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "点击登录按钮并等待成功提示，Playwright 中更稳定的做法是？",
+    "options": [
+      "click 后 time.sleep(10)",
+      "使用 get_by_role 定位，并用 expect 等待具体成功提示可见",
+      "使用最长的 nth-child 选择器",
+      "关闭所有超时"
+    ],
+    "answer": "1",
+    "explanation": "角色定位和条件等待能适应不同加载速度。固定 sleep 既可能在慢环境失败，也会在快环境浪费时间。"
+  },
+  {
+    "type": "choice",
+    "question": "保存浏览器 storage_state 后应怎样处理？",
+    "options": [
+      "提交到公开 Git 便于团队使用",
+      "视为含敏感会话的文件，限制权限、设置过期并禁止公开分享",
+      "打印到日志",
+      "放在公开截图目录"
+    ],
+    "answer": "1",
+    "explanation": "登录状态可能等同于会话凭据，应最小权限使用、限制访问和保留期限，不能进入仓库或日志。"
+  },
+  {
+    "type": "fill",
+    "question": "为减少页面结构变化影响，按钮优先使用 page.get_by______('button', name='保存') 等语义定位。",
+    "answer": "role",
+    "explanation": "get_by_role 按可访问角色和名称定位，比脆弱 DOM 层级更稳定；表单字段还可用 get_by_label。"
+  }
+]

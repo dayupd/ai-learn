@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "为什么计算函数通常优先 return 结果，而不是只 print 结果？",
+    "options": [
+      "print 会删除变量",
+      "返回值能被保存、继续计算和自动测试，打印主要负责展示",
+      "return 会自动把结果写入文件",
+      "print 不能输出数字"
+    ],
+    "answer": "1",
+    "explanation": "return 把数据交给调用者，print 只负责显示。计算与展示分离后，业务函数更容易复用和测试。"
+  },
+  {
+    "type": "choice",
+    "question": "函数需要可选的列表参数，哪种默认写法能避免多次调用共享同一个列表？",
+    "options": [
+      "def add(item, items=[])",
+      "def add(item, items=None)，函数内为 None 时创建新列表",
+      "def add(item, items={})",
+      "使用 global 列表"
+    ],
+    "answer": "1",
+    "explanation": "可变默认值只在定义时创建一次，会在调用间共享。使用 None 作为哨兵，再按需创建列表，可避免意外累积。"
+  },
+  {
+    "type": "fill",
+    "question": "函数内部默认创建的变量属于 ______ 作用域，函数外部不能随意直接访问。",
+    "answer": "局部|local",
+    "explanation": "函数中的赋值默认创建局部变量。通过参数传入数据、通过 return 返回结果，通常比 global 更清晰。"
+  }
+]

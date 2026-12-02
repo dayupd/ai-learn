@@ -1,0 +1,22 @@
+[
+  {
+    "type": "choice",
+    "question": "已经保存好 hello.py，在 Windows 且 py 启动器可用时，通常怎样运行它？",
+    "options": ["py hello.py", "open hello.py 就一定执行", "pip hello.py", "print hello.py"],
+    "answer": "0",
+    "explanation": "py hello.py 调用 Python 解释器运行脚本。编辑器负责编写，pip 主要负责安装包，二者都不是这个运行命令。"
+  },
+  {
+    "type": "choice",
+    "question": "执行 name = input('年龄：') 后，用户输入 18，name 的值是什么？",
+    "options": ["整数 18", "浮点数 18.0", "字符串 '18'", "布尔值 True"],
+    "answer": "2",
+    "explanation": "input 总是返回字符串，即使用户只输入数字。需要参与整数计算时，应显式使用 int(name) 转换。"
+  },
+  {
+    "type": "fill",
+    "question": "Python 中使用符号 ______ 开始单行注释。",
+    "answer": "#|井号",
+    "explanation": "# 之后到行尾是注释，用于解释意图和原因，不会作为普通代码执行。"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "对 std::map<std::string, int> scores 执行 int x = scores[\"unknown\"];，若键不存在会怎样？",
+    "options": [
+      "永远抛出异常",
+      "自动插入该键，映射值被值初始化为 0",
+      "返回一个随机整数",
+      "只返回 end()"
+    ],
+    "answer": "1",
+    "explanation": "map 的 operator[] 在键不存在时会插入默认构造的值。只想查询时应使用 find；确定键存在并希望缺失时抛异常可用 at。"
+  },
+  {
+    "type": "choice",
+    "question": "关于 unordered_map，哪项说法正确？",
+    "options": [
+      "遍历总是按键升序",
+      "平均精确查找通常为 O(1)，但遍历顺序不保证",
+      "任何操作都严格 O(1) 且没有最坏情况",
+      "它不需要哈希和相等比较"
+    ],
+    "answer": "1",
+    "explanation": "哈希容器平均查找快，但不提供按键排序，最坏情况也可能退化。需要有序遍历或范围查询时，有序 map 往往更合适。"
+  },
+  {
+    "type": "fill",
+    "question": "只需要保存一组不重复的键，不需要额外映射值时，通常使用 std::______。",
+    "answer": "set",
+    "explanation": "set 保存唯一键；若需要按键保存另一个值，则使用 map。需要无序版本时分别考虑 unordered_set 和 unordered_map。"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "为什么建议把业务逻辑构建为独立 library，而让 main.cpp 保持很薄？",
+    "options": [
+      "因为 main 不能包含任何代码",
+      "便于独立链接和测试业务逻辑，减少输入输出耦合",
+      "为了让所有函数自动变成模板",
+      "因为 library 不需要编译"
+    ],
+    "answer": "1",
+    "explanation": "业务逻辑与终端入口分离后，测试可以直接调用函数，不必模拟整套菜单输入输出。main 仍可负责组合和交互，只是不承担全部实现。"
+  },
+  {
+    "type": "choice",
+    "question": "关于 Sanitizer，哪项理解正确？",
+    "options": [
+      "工具没报错就证明所有输入都正确",
+      "它主要检查实际运行覆盖到的特定问题，需要配合测试",
+      "ASan 能代替所有单元测试",
+      "ASan 和 TSan 总是适合同时开启"
+    ],
+    "answer": "1",
+    "explanation": "Sanitizer 是运行时辅助检查，只能覆盖实际执行到的路径。ASan、UBSan、TSan 目标不同，应分别按支持环境使用。"
+  },
+  {
+    "type": "fill",
+    "question": "CMake 中可用 target_compile_features(target PUBLIC cxx_std______) 声明目标需要 C++17。",
+    "answer": "17",
+    "explanation": "cxx_std_17 表达 C++17 编译特性要求。配合目标级 include、源文件和链接设置，比依赖全局隐式配置更清楚。"
+  }
+]

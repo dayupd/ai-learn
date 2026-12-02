@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "openpyxl 使用 data_only=True 读取公式单元格时，得到的是什么？",
+    "options": [
+      "openpyxl 现场重新计算的公式结果",
+      "文件中保存的公式缓存值，可能不存在或过期",
+      "宏的源代码",
+      "自动转成 CSV"
+    ],
+    "answer": "1",
+    "explanation": "openpyxl 不负责公式计算，data_only 只读取已保存缓存。需要新结果时要使用实际计算工具或在 Python 中实现明确逻辑。"
+  },
+  {
+    "type": "choice",
+    "question": "批量重命名前最重要的安全措施是哪组？",
+    "options": [
+      "直接覆盖所有同名文件",
+      "dry-run、目标冲突检查、限定目录、备份和操作日志",
+      "关闭所有错误提示",
+      "递归处理输出目录"
+    ],
+    "answer": "1",
+    "explanation": "批量错误会迅速扩大，执行前必须让用户看到计划并防止覆盖；原始文件和日志是恢复与追踪依据。"
+  },
+  {
+    "type": "fill",
+    "question": "读取大型 xlsx 时可使用 load_workbook(..., read_only=______) 开启只读流式模式。",
+    "answer": "True|true",
+    "explanation": "read_only=True 适合逐行读取大型工作簿，使用后仍应 close()，并另外理解 data_only 的缓存语义。"
+  }
+]

@@ -1,0 +1,27 @@
+[
+  {
+    "type": "choice",
+    "question": "需要按行标签和列名选择数据，应使用哪个索引器？",
+    "options": ["iloc", "loc", "append", "keys"],
+    "answer": "1",
+    "explanation": "loc 主要按标签选择，iloc 按整数位置选择。切片末端规则不同，使用前应明确当前索引。"
+  },
+  {
+    "type": "choice",
+    "question": "把 df[df['store'] == '北京']['amount'] = 0 改为可靠赋值，应使用？",
+    "options": [
+      "df.loc[df['store'] == '北京', 'amount'] = 0",
+      "df['amount'].sort()",
+      "df = df.sort()",
+      "关闭 SettingWithCopyWarning"
+    ],
+    "answer": "0",
+    "explanation": "loc 在同一次选择中明确目标行和列，避免对筛选副本做链式赋值。关闭警告不会修复逻辑。"
+  },
+  {
+    "type": "fill",
+    "question": "快速查看 DataFrame 每列类型和非空数量，常用 df.______()。",
+    "answer": "info",
+    "explanation": "info() 提供行列结构、列类型和非空计数，适合读取数据后的第一轮体检。"
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "type": "choice",
+    "question": "二维数组 shape 为 (2, 3)，执行 sum(axis=0) 后结果的形状是？",
+    "options": ["(2,)", "(3,)", "(2, 3)", "标量"],
+    "answer": "1",
+    "explanation": "axis=0 压缩第 0 个维度，对每列汇总，因此剩下 3 个列结果，形状为 (3,)。"
+  },
+  {
+    "type": "choice",
+    "question": "需要从 NumPy 数组切片得到独立副本，确保修改不影响原数组，应使用？",
+    "options": ["part = values[1:4]", "part = values[1:4].copy()", "part = values", "part = values.shape"],
+    "answer": "1",
+    "explanation": "基本切片常返回共享存储的视图；copy() 明确创建独立副本。"
+  },
+  {
+    "type": "fill",
+    "question": "检测数组中的 NaN 应使用 np.______，而不是写 value == np.nan。",
+    "answer": "isnan",
+    "explanation": "NaN 与自身比较也不相等，np.isnan 返回标记缺失位置的布尔数组。"
+  }
+]

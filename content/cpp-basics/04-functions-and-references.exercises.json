@@ -1,0 +1,22 @@
+[
+  {
+    "type": "choice",
+    "question": "函数 void addOne(int value) 内部执行 ++value，调用后实参会怎样？",
+    "options": ["一定增加 1", "保持不变", "变成引用", "产生编译错误"],
+    "answer": "1",
+    "explanation": "这是值传递，函数修改的是实参的副本。若签名是 void addOne(int& value)，才会通过引用修改原对象。"
+  },
+  {
+    "type": "choice",
+    "question": "函数只需要读取一个可能很大的 std::string，不修改它，通常最合适的参数形式是？",
+    "options": ["std::string name", "const std::string& name", "std::string& name", "const int name"],
+    "answer": "1",
+    "explanation": "const std::string& 避免复制整个字符串，同时通过 const 保证函数不能修改原对象。"
+  },
+  {
+    "type": "fill",
+    "question": "一个函数只执行输出、不需要向调用者返回结果时，返回值类型通常写为 ______。",
+    "answer": "void",
+    "explanation": "void 表示函数不返回一个值。非 void 函数则应在各条执行路径上返回声明类型的结果。"
+  }
+]
