@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import SiteHeader from "@/components/site-header";
+import SiteFooter from "@/components/site-footer";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -15,8 +16,16 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AI 学习站",
-  description: "边做边学 AI：课程 + 你自己的资料，一个 AI 教练全部搞定。",
+  title: {
+    default: "AI 学习站 · 一边做，一边学会 AI",
+    template: "%s · AI 学习站",
+  },
+  description: "有顺序的 AI 课程：每章讲透一件事，配练习和讲解，卡住了问助教。",
+  openGraph: {
+    title: "AI 学习站",
+    description: "有顺序的 AI 课程：每章讲透一件事，配练习和讲解，卡住了问助教。",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -25,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="zh-CN"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="flex min-h-full flex-col bg-white text-zinc-900 dark:bg-[#0a0a0a] dark:text-zinc-100">
         {/*
           顶栏要读 cookie 判断登录态，属于"动态数据"。
           用 Suspense 包起来之后：
@@ -40,7 +49,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           <SiteHeader />
         </Suspense>
-        {children}
+
+        <main className="flex-1">{children}</main>
+
+        <SiteFooter />
       </body>
     </html>
   );

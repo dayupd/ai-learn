@@ -6,14 +6,28 @@ import rehypeHighlight from "rehype-highlight";
 import "highlight.js/styles/github-dark.css";
 import ExerciseList from "@/components/exercise-list";
 import ChapterTutor from "@/components/chapter-tutor";
+import CodeBlock from "@/components/code-block";
 import { getCurrentUser } from "@/lib/auth";
 import { getQuota, isAiConfigured } from "@/lib/ai";
 import { prisma } from "@/lib/prisma";
+import { extractHeadings, flattenText, slugifyHeading } from "@/lib/markdown";
 
 export const dynamic = "force-dynamic";
 
-// 两级动态路由：/courses/[slug]/[chapterSlug]
-// 例：/courses/llm-basics/what-is-a-token
+type HeadingProps = { children?: React.ReactNode };
+
+function makeHeading(level: 2 | 3) {
+  const Tag = (level === 2 ? "h2" : "h3") as "h2" | "h3";
+  return function Heading({ children }: HeadingProps) {
+    const id = slugifyHeading(flattenText(children));
+    return (
+      <Tag id={id} className="scroll-mt-24">
+        {children}
+      </Tag>
+    );
+  };
+}
+
 export default async function ChapterPage({
   params,
 }: {
@@ -39,11 +53,10 @@ export default async function ChapterPage({
   const prev = index > 0 ? course.chapters[index - 1] : null;
   const next = index < course.chapters.length - 1 ? course.chapters[index + 1] : null;
 
-  // 正文第一行是 "# 章节标题"，而标题已经在上面的 header 里显示了，
-  // 这里把它去掉，避免同一个标题出现两次
+  // 正文第一行是 "# 章节标题"，而标题已经在上面的 header 里显示了
   const body = chapter.content.replace(/^\s*#\s+.*\r?\n/, "").trimStart();
+  const headings = extractHeadings(body);
 
-  // 练习题 + 当前用户每道题的"最近一次作答"
   const user = await getCurrentUser();
 
   const exercises = await prisma.exercise.findMany({
@@ -69,104 +82,154 @@ export default async function ChapterPage({
     }
   }
 
-  // AI 助教：额度 + 是否已配置 key
   const quota = user ? await getQuota(user.id) : null;
   const aiReady = isAiConfigured();
 
+  const doneCount = exercises.length
+    ? new Set(
+        attempts.filter((attempt) => attempt.isCorrect).map((attempt) => attempt.exerciseId),
+      ).size
+    : 0;
+
   return (
-    <div className="mx-auto w-full max-w-3xl px-6 py-14">
-      {/* 面包屑 */}
-      <nav className="flex flex-wrap items-center gap-2 text-sm text-zinc-500">
-        <Link href="/" className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">
-          全部课程
-        </Link>
-        <span>/</span>
-        <Link
-          href={`/courses/${course.slug}`}
-          className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100"
-        >
-          {course.title}
-        </Link>
-        <span>/</span>
-        <span className="text-zinc-400">第 {index + 1} 章</span>
-      </nav>
-
-      {/* 标题 */}
-      <header className="mt-8 border-b border-zinc-200 pb-8 dark:border-zinc-800">
-        <p className="font-mono text-xs tracking-widest text-zinc-400 uppercase">
-          Chapter {String(index + 1).padStart(2, "0")}
-        </p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight">{chapter.title}</h1>
-      </header>
-
-      {/* 正文：数据库里的 Markdown 渲染成 HTML */}
-      <article className="markdown-body mt-10">
-        <ReactMarkdown
-          remarkPlugins={[remarkGfm]}
-          rehypePlugins={[rehypeHighlight]}
-        >
-          {body}
-        </ReactMarkdown>
-      </article>
-
-      {/* AI 助教 */}
-      <ChapterTutor
-        courseSlug={course.slug}
-        chapterSlug={chapter.slug}
-        chapterTitle={chapter.title}
-        initialRemaining={quota?.remaining ?? 0}
-        enabled={Boolean(user) && aiReady}
-        disabledReason={
-          !user
-            ? "登录后可以向助教提问。"
-            : "助教还没配置 API Key（在 .env 里填 DEEPSEEK_API_KEY）。"
-        }
-      />
-
-      {/* 练习 */}
-      <section className="mt-16">
-        <h2 className="text-sm font-semibold tracking-wider text-zinc-500 uppercase">
-          练习
-        </h2>
-        <ExerciseList
-          exercises={exercises}
-          latestAttempts={latestAttempts}
-          isLoggedIn={Boolean(user)}
-          backTo={`/courses/${course.slug}/${chapter.slug}`}
-        />
-      </section>
-
-      {/* 上一篇 / 下一篇 */}
-      <nav className="mt-16 grid gap-4 border-t border-zinc-200 pt-8 sm:grid-cols-2 dark:border-zinc-800">
-        {prev ? (
-          <Link
-            href={`/courses/${course.slug}/${prev.slug}`}
-            className="group rounded-xl border border-zinc-200 p-4 transition-colors hover:border-zinc-400 dark:border-zinc-800 dark:hover:border-zinc-600"
-          >
-            <span className="text-xs text-zinc-400">← 上一章</span>
-            <p className="mt-1 text-sm font-medium">{prev.title}</p>
+    <div className="mx-auto flex w-full max-w-5xl gap-12 px-6 py-12">
+      <div className="min-w-0 flex-1 lg:max-w-[46rem]">
+        {/* 面包屑 */}
+        <nav className="flex flex-wrap items-center gap-2 text-sm text-zinc-500">
+          <Link href="/" className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100">
+            全部课程
           </Link>
-        ) : (
-          <div />
-        )}
-
-        {next ? (
-          <Link
-            href={`/courses/${course.slug}/${next.slug}`}
-            className="group rounded-xl border border-zinc-200 p-4 text-right transition-colors hover:border-zinc-400 sm:col-start-2 dark:border-zinc-800 dark:hover:border-zinc-600"
-          >
-            <span className="text-xs text-zinc-400">下一章 →</span>
-            <p className="mt-1 text-sm font-medium">{next.title}</p>
-          </Link>
-        ) : (
+          <span className="text-zinc-300 dark:text-zinc-700">/</span>
           <Link
             href={`/courses/${course.slug}`}
-            className="rounded-xl border border-dashed border-zinc-300 p-4 text-right text-sm text-zinc-500 transition-colors hover:border-zinc-500 sm:col-start-2 dark:border-zinc-700"
+            className="transition-colors hover:text-zinc-900 dark:hover:text-zinc-100"
           >
-            已是最后一章 · 回到目录
+            {course.title}
           </Link>
-        )}
-      </nav>
+        </nav>
+
+        {/* 标题 */}
+        <header className="mt-7 border-b border-zinc-200 pb-7 dark:border-zinc-800">
+          <div className="flex items-center gap-3 font-mono text-xs tracking-widest text-zinc-400 uppercase">
+            <span>Chapter {String(index + 1).padStart(2, "0")}</span>
+            <span className="h-3 w-px bg-zinc-200 dark:bg-zinc-800" />
+            <span>
+              {index + 1} / {course.chapters.length}
+            </span>
+          </div>
+
+          <h1 className="mt-3 text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
+            {chapter.title}
+          </h1>
+        </header>
+
+        {/* 正文 */}
+        <article className="markdown-body mt-9">
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            rehypePlugins={[rehypeHighlight]}
+            components={{
+              h2: makeHeading(2),
+              h3: makeHeading(3),
+              pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
+            }}
+          >
+            {body}
+          </ReactMarkdown>
+        </article>
+
+        {/* AI 助教 */}
+        <ChapterTutor
+          courseSlug={course.slug}
+          chapterSlug={chapter.slug}
+          chapterTitle={chapter.title}
+          initialRemaining={quota?.remaining ?? 0}
+          enabled={Boolean(user) && aiReady}
+          disabledReason={
+            !user
+              ? "登录后可以向助教提问。"
+              : "助教还没配置 API Key（在 .env 里填 DEEPSEEK_API_KEY）。"
+          }
+        />
+
+        {/* 练习 */}
+        <section className="mt-14">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-sm font-semibold tracking-wider text-zinc-500 uppercase">
+              练习
+            </h2>
+            {exercises.length > 0 && user ? (
+              <span className="text-xs text-zinc-400">
+                答对 {doneCount} / {exercises.length}
+              </span>
+            ) : null}
+          </div>
+
+          <ExerciseList
+            exercises={exercises}
+            latestAttempts={latestAttempts}
+            isLoggedIn={Boolean(user)}
+            backTo={`/courses/${course.slug}/${chapter.slug}`}
+          />
+        </section>
+
+        {/* 上一篇 / 下一篇 */}
+        <nav className="mt-14 grid gap-3 border-t border-zinc-200 pt-8 sm:grid-cols-2 dark:border-zinc-800">
+          {prev ? (
+            <Link
+              href={`/courses/${course.slug}/${prev.slug}`}
+              className="rounded-xl border border-zinc-200 p-4 transition-colors hover:border-zinc-400 dark:border-zinc-800 dark:hover:border-zinc-600"
+            >
+              <span className="text-xs text-zinc-400">← 上一章</span>
+              <p className="mt-1 text-sm font-medium">{prev.title}</p>
+            </Link>
+          ) : (
+            <div />
+          )}
+
+          {next ? (
+            <Link
+              href={`/courses/${course.slug}/${next.slug}`}
+              className="rounded-xl border border-zinc-200 p-4 text-right transition-colors hover:border-zinc-400 sm:col-start-2 dark:border-zinc-800 dark:hover:border-zinc-600"
+            >
+              <span className="text-xs text-zinc-400">下一章 →</span>
+              <p className="mt-1 text-sm font-medium">{next.title}</p>
+            </Link>
+          ) : (
+            <Link
+              href={`/courses/${course.slug}`}
+              className="rounded-xl border border-dashed border-zinc-300 p-4 text-right text-sm text-zinc-500 transition-colors hover:border-zinc-500 sm:col-start-2 dark:border-zinc-700"
+            >
+              已是最后一章 · 回到目录
+            </Link>
+          )}
+        </nav>
+      </div>
+
+      {/* 右栏目录（只在宽屏显示） */}
+      {headings.length >= 3 ? (
+        <aside className="hidden w-52 shrink-0 lg:block">
+          <div className="sticky top-20">
+            <p className="text-xs font-semibold tracking-wider text-zinc-400 uppercase">
+              本页目录
+            </p>
+            <ul className="mt-3 space-y-2 border-l border-zinc-200 dark:border-zinc-800">
+              {headings.map((heading) => (
+                <li key={heading.id}>
+                  <a
+                    href={`#${heading.id}`}
+                    className={`block border-l-2 border-transparent py-0.5 text-[13px] leading-5 text-zinc-500 transition-colors hover:border-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 ${
+                      heading.level === 3 ? "pl-5" : "pl-3"
+                    }`}
+                  >
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+      ) : null}
     </div>
   );
 }

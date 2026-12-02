@@ -26,6 +26,20 @@ body {
     system-ui, sans-serif;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background: rgb(99 102 241 / 0.2);
+}
+
+:focus-visible {
+  outline: 2px solid rgb(99 102 241 / 0.6);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 /* ===========================================================
    Markdown 正文排版（.markdown-body）
    Tailwind 的预置样式会把标题、列表重置掉，这里手动补回来

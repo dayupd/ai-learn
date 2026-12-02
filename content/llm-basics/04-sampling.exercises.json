@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "max_tokens 设成 100，但模型第 100 个 token 时话没说完，会发生什么？",
+    "options": [
+      "接口报错，要求重试",
+      "返回被截断的半句话，不报错",
+      "自动续写下一段",
+      "模型会重写得更短"
+    ],
+    "answer": "1",
+    "explanation": "截断是静默的：你拿到的是一个没写完的字符串。要靠检查 finish_reason（通常是 length）来发现。"
+  },
+  {
+    "type": "choice",
+    "question": "关于 temperature 和 top_p，官方推荐的做法是？",
+    "options": [
+      "两个都拉到最大效果最好",
+      "只调其中一个，另一个保持默认",
+      "必须同时调，才能控制输出",
+      "都不要调"
+    ],
+    "answer": "1",
+    "explanation": "两者都影响随机性，同时拧很难判断是哪个起作用。默认只动 temperature。"
+  },
+  {
+    "type": "fill",
+    "question": "填空：max_tokens 控制的是本次最多生成多少 ______。",
+    "answer": "token|字|长度",
+    "explanation": "它限制输出长度，不改变模型能力。而且输出也占上下文窗口额度。"
+  }
+]
