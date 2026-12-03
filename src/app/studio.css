@@ -15,3 +15,28 @@
 .study-turn{margin:0 0 14px;padding:12px 15px;border-radius:14px;background:#f5f8f4;line-height:1.7;overflow-wrap:anywhere}.study-turn.user{margin-left:14%;background:#e9f4ec}.study-turn small{font-weight:650}.study-turn ul,.study-turn ol{padding-left:1.5em;list-style:revert}.study-turn pre{overflow:auto}
 .dialog-controls{padding:16px 18px;background:#fcfdfb;border-top:1px solid #e3eae4}.dialog-controls form{display:flex;gap:10px;align-items:flex-end;border:1px solid #bcd2c3;background:white;padding:10px;border-radius:14px;margin-top:12px}.dialog-controls textarea{resize:vertical;flex:1;min-width:0;padding:3px;line-height:1.5}.dialog-controls form button{background:#185e49;color:white;border-radius:9px;padding:8px 13px}.studio button{cursor:pointer}.studio button:disabled{opacity:.45;cursor:default}.studio [role=alert]{color:#953c23;margin-top:8px}
 @media(max-width:700px){.studio-layout{grid-template-columns:1fr}.material{padding:16px}.material blockquote{max-height:80px;margin:12px 0}.pdf-upload{margin-top:12px;padding-top:10px}.studio-head{margin:18px 0}.dialog-feed{height:280px}}
+
+.detail-trigger{margin-inline-start:.65rem;vertical-align:middle;border:1px solid #b4d4c2;border-radius:100px;background:#f0f8f2;padding:3px 10px;color:#24634b;font:600 12px/1.45 system-ui;cursor:pointer}
+.detail-dialog{position:fixed;inset:0;margin:auto;width:min(760px,calc(100vw - 28px));height:min(88dvh,900px);border:1px solid #c7d9cc;border-radius:20px;background:white;color:#193c30;padding:0;box-shadow:0 16px 65px #18382f32}
+.detail-dialog[open]{display:flex;flex-direction:column}.detail-dialog::backdrop{background:#12372945}
+.detail-dialog header,.detail-dialog footer{padding:16px 20px;flex-shrink:0}
+.detail-dialog header{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #deeadf}
+.detail-dialog header>div{min-width:0}.detail-dialog small{color:#51745f}.detail-dialog h2{margin:2px 0 0;font-size:21px;font-weight:650;overflow-wrap:anywhere}
+.detail-dialog header button{flex-shrink:0;font-size:24px;padding:3px 10px;cursor:pointer}
+.detail-feed{flex:1;min-height:0;overflow:auto;padding:18px 22px;line-height:1.8;scroll-behavior:smooth}
+.detail-turn{margin-bottom:18px;overflow-wrap:anywhere}.detail-turn p{margin:8px 0}
+.detail-turn h3{margin:24px 0 8px;color:#173e32;font-size:17px;font-weight:700;line-height:1.4}
+.detail-turn h4{margin:18px 0 6px;color:#285343;font-size:15px;font-weight:650}
+.detail-turn ul,.detail-turn ol{margin:8px 0;padding-left:1.5em;list-style:revert}.detail-turn li+li{margin-top:4px}
+.detail-turn blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid #a9c8b4;background:#f4f8f4;color:#456457}
+.detail-turn table{display:block;max-width:100%;overflow-x:auto;margin:14px 0;border-collapse:collapse;font-size:14px}
+.detail-turn th,.detail-turn td{min-width:90px;padding:7px 10px;border:1px solid #d7e3da;text-align:left;vertical-align:top}
+.detail-turn th{background:#f0f6f1;font-weight:650}
+.detail-turn pre{overflow:auto;margin:12px 0;padding:15px;border-radius:10px;background:#f6f8fa;font-size:13px;line-height:1.65}
+.detail-turn code{font-size:.9em}.detail-turn :not(pre)>code{padding:2px 5px;border-radius:4px;background:#edf3ee}
+.detail-turn.user{margin-left:15%;padding:8px 13px;background:#eef6ef;border-radius:10px}.detail-status{color:#587366;font-size:13px}
+.detail-dialog footer{border-top:1px solid #deeadf;background:#fcfdfb}.detail-actions,.detail-dialog form{display:flex;gap:8px;flex-wrap:wrap}
+.detail-actions button{color:#24634b;border:1px solid #bad3c3;padding:4px 12px;border-radius:100px;cursor:pointer}
+.detail-dialog form{margin-top:12px}.detail-dialog input{min-width:0;flex:1;border:1px solid #bad3c3;border-radius:8px;padding:8px;background:white}
+.detail-dialog form button{background:#226348;color:white;padding:6px 12px;border-radius:8px;cursor:pointer}.detail-dialog button:disabled{opacity:.5;cursor:default}.detail-dialog [role=alert]{color:#a23e24}
+@media(max-width:600px){.detail-dialog{width:calc(100vw - 16px);height:92dvh;border-radius:14px}.detail-dialog header,.detail-dialog footer{padding:12px 14px}.detail-feed{padding:14px}.detail-turn.user{margin-left:8%}.detail-dialog h2{font-size:18px}}

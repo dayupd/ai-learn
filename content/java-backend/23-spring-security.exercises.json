@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "只配置 anyRequest().authenticated() 是否足以保护订单资源？",
+    "options": [
+      "足够，登录即可读所有订单",
+      "不足，还需对象级授权，按当前用户过滤订单",
+      "足够，因为 CORS 会授权",
+      "不足，但只需把订单 ID 改长"
+    ],
+    "answer": "1",
+    "explanation": "认证只确认登录，对象授权必须验证当前用户是否拥有目标订单，不能靠难猜 ID。"
+  },
+  {
+    "type": "choice",
+    "question": "关于 Cookie 会话与 CSRF，哪项正确？",
+    "options": [
+      "Cookie 会自动携带，修改操作仍需 CSRF 防护；SameSite 只是其中一层",
+      "设置 CORS 后就完全防 CSRF",
+      "为了开发方便生产也关闭 CSRF",
+      "HttpOnly 会自动授权所有请求"
+    ],
+    "answer": "0",
+    "explanation": "CSRF、CORS 和 Cookie 属性职责不同，应按实际认证和前端部署组合配置。"
+  },
+  {
+    "type": "fill",
+    "question": "Spring Security 中可使用 PasswordEncoderFactories.createDelegatingPasswordEncoder 创建委托式密码 ______。",
+    "answer": "编码器|哈希器|PasswordEncoder",
+    "explanation": "它支持带算法标识的密码哈希与升级，密码和哈希都不能进入日志或响应。"
+  }
+]

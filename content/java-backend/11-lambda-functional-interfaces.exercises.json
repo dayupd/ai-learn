@@ -1,0 +1,27 @@
+[
+  {
+    "type": "choice",
+    "question": "需要把 String 转换为 Integer，最匹配的内置函数式接口是？",
+    "options": ["Function<String, Integer>", "Predicate<String>", "Consumer<String>", "Supplier<Integer> 但带 String 输入"],
+    "answer": "0",
+    "explanation": "Function<T,R> 接收一个输入并返回另一种结果；Predicate 只返回 boolean，Consumer 无返回。"
+  },
+  {
+    "type": "choice",
+    "question": "Lambda 捕获局部变量时，为什么要求 final 或 effectively final？",
+    "options": [
+      "需要捕获稳定值，避免方法结束后共享变量发生不可预测变化",
+      "因为 Lambda 不能使用数字",
+      "为了自动实现线程安全",
+      "为了让方法引用可写"
+    ],
+    "answer": "0",
+    "explanation": "捕获值需要稳定，effectively final 表示初始化后不再重新赋值；不能用可变容器规避并假装线程安全。"
+  },
+  {
+    "type": "fill",
+    "question": "函数式接口可添加 ______ 注解，让编译器检查它是否仍只有一个抽象方法。",
+    "answer": "@FunctionalInterface|FunctionalInterface",
+    "explanation": "该注解提供编译期检查，但接口是否函数式最终由抽象方法数量决定。"
+  }
+]

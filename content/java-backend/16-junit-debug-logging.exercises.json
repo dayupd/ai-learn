@@ -1,0 +1,27 @@
+[
+  {
+    "type": "choice",
+    "question": "JUnit 中验证 Calculator.divide(1, 0) 抛出 IllegalArgumentException，应使用？",
+    "options": ["assertThrows", "assertEquals(0, ...)", "System.out.println", "assertTrue(true)"],
+    "answer": "0",
+    "explanation": "assertThrows 验证指定异常确实抛出，还可检查异常消息；未抛出时测试失败。"
+  },
+  {
+    "type": "choice",
+    "question": "为什么数据库事务测试不能完全依赖 Mock？",
+    "options": [
+      "真实约束、隔离、锁和回滚行为需要数据库集成测试验证",
+      "因为 Mock 会自动连接生产数据库",
+      "因为 JUnit 不支持接口",
+      "为了跳过所有业务测试"
+    ],
+    "answer": "0",
+    "explanation": "Mock 适合隔离外部服务，但无法证明真实数据库的约束、事务和并发行为。"
+  },
+  {
+    "type": "fill",
+    "question": "SLF4J 推荐使用 log.info('orderId={}', orderId) 的参数 ______ 写法，而不是手动拼接大量字符串。",
+    "answer": "占位|占位符",
+    "explanation": "参数占位让日志框架在级别启用时处理格式化，也使结构更清晰；敏感字段仍需脱敏。"
+  }
+]

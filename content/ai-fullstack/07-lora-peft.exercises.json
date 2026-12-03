@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "LoRA 的核心做法是什么？",
+    "options": [
+      "冻结基座并学习低秩增量，而不是默认更新全部参数",
+      "把训练数据全部删除",
+      "只修改前端页面",
+      "把模型输出固定成模板"
+    ],
+    "answer": "0",
+    "explanation": "LoRA 使用 A/B 低秩矩阵表达权重增量，减少可训练参数和适配器存储，基座与 adapter 兼容仍需管理。"
+  },
+  {
+    "type": "choice",
+    "question": "选择 LoRA 最佳 checkpoint 时，最可靠的依据是？",
+    "options": [
+      "最后一个 checkpoint 永远最好",
+      "固定验证任务指标、通用能力和退化检查，而非只看训练 loss",
+      "可训练参数越多越好",
+      "rank 最大即可"
+    ],
+    "answer": "1",
+    "explanation": "训练 loss 下降可能过拟合，应使用固定验证集和业务指标，并检查基线能力退化。"
+  },
+  {
+    "type": "fill",
+    "question": "加载 LoRA adapter 时必须使用兼容的基座模型和 ______，否则可能报错或产生异常输出。",
+    "answer": "tokenizer|分词器",
+    "explanation": "adapter 训练依赖基座和 chat template/tokenizer，部署时需一起版本化，不能随意替换。"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "为什么推荐构造器注入而不是字段注入？",
+    "options": [
+      "依赖明确、可使用 final，并便于独立测试和发现循环依赖",
+      "因为字段注入不能编译",
+      "构造器注入会自动开启事务",
+      "为了让 Bean 变成 prototype"
+    ],
+    "answer": "0",
+    "explanation": "构造器让对象创建时依赖完整，避免反射字段隐藏依赖，也更适合单元测试。"
+  },
+  {
+    "type": "choice",
+    "question": "singleton OrderService 中保存当前登录用户字段有什么风险？",
+    "options": [
+      "多请求共享同一实例，可能串用户数据",
+      "自动实现请求隔离",
+      "提高所有安全性",
+      "没有任何影响"
+    ],
+    "answer": "0",
+    "explanation": "请求状态应作为参数或请求作用域对象，不应保存在共享 singleton 的可变字段中。"
+  },
+  {
+    "type": "fill",
+    "question": "类型安全的配置绑定可使用 @______ 将 application.yml 映射到 Java 配置对象。",
+    "answer": "ConfigurationProperties|ConfigurationProperties(prefix=...)",
+    "explanation": "@ConfigurationProperties 提供结构化配置绑定，配合校验比散落 @Value 更易维护。"
+  }
+]

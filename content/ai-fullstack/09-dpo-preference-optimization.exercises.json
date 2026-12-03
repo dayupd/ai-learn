@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "DPO 偏好对的基本要求是什么？",
+    "options": [
+      "chosen 和 rejected 针对同一 prompt，且偏好有明确事实或行为依据",
+      "chosen 只要更长就一定正确",
+      "两个回答可以来自完全不同问题",
+      "rejected 不需要任何审查"
+    ],
+    "answer": "0",
+    "explanation": "偏好比较必须针对同一任务，chosen 应在准确性、帮助性或安全性上确实更好，而非仅更长。"
+  },
+  {
+    "type": "choice",
+    "question": "DPO 后回答明显变长，但任务事实没有提升，最应该检查什么？",
+    "options": [
+      "偏好数据是否偏爱长答案，以及是否出现长度偏差和表面风格过拟合",
+      "直接宣布质量提升",
+      "继续增加训练直到更长",
+      "删除所有短答案测试"
+    ],
+    "answer": "0",
+    "explanation": "长度增加可能来自标注偏差，不代表质量提升。应比较长度分布、事实、安全和真实任务指标。"
+  },
+  {
+    "type": "fill",
+    "question": "DPO 通常以 SFT 模型为起点，并使用冻结的 ______ model 提供行为参照。",
+    "answer": "reference|参考",
+    "explanation": "reference model 与当前模型应使用兼容 tokenizer 和 chat template，用于偏好 log-ratio 比较。"
+  }
+]

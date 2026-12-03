@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "Java 自动垃圾回收是否意味着文件和数据库连接可以不关闭？",
+    "options": [
+      "是，GC 会立即关闭一切",
+      "否，回收时机不确定，外部资源应使用 try-with-resources 等明确关闭",
+      "是，只要对象在堆中",
+      "否，因为 Java 不支持关闭资源"
+    ],
+    "answer": "1",
+    "explanation": "对象可回收与外部资源及时释放是不同问题。依赖 finalize 或 GC 会造成文件句柄和连接耗尽。"
+  },
+  {
+    "type": "choice",
+    "question": "出现 Java heap space OOM 时，最专业的第一步是？",
+    "options": [
+      "立即把 Xmx 调到物理内存两倍",
+      "确认堆压力、GC 和对象保留路径，必要时分析 heap dump",
+      "删除所有日志",
+      "关闭垃圾回收"
+    ],
+    "answer": "1",
+    "explanation": "OOM 可能来自容量不足或逻辑泄漏，需要用监控和堆分析确认，而不是只扩大堆。"
+  },
+  {
+    "type": "fill",
+    "question": "分析死锁和线程阻塞时，常用 ______ 或 jcmd Thread.print 获取线程转储。",
+    "answer": "jstack",
+    "explanation": "线程转储展示线程状态、持有锁和等待锁，可帮助定位死锁与阻塞。"
+  }
+]

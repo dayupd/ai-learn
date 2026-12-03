@@ -56,3 +56,6 @@ cookies*.txt
 
 # Neon 连接串（含密码）
 .env.neon
+
+# 其他 AI 工具的本地工作目录
+/.workbuddy/

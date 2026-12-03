@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "为什么图状态中不应保存数据库连接或模型客户端？",
+    "options": [
+      "状态应可序列化、可恢复，运行依赖应通过上下文或依赖注入提供",
+      "因为 LangGraph 不支持 Python",
+      "为了把密钥发给模型",
+      "因为所有状态只能是字符串"
+    ],
+    "answer": "0",
+    "explanation": "检查点需要持久化状态，连接和客户端属于运行资源，不适合序列化或复制到每个任务状态。"
+  },
+  {
+    "type": "choice",
+    "question": "InMemorySaver 用于生产长任务的主要问题是什么？",
+    "options": [
+      "进程重启后检查点丢失，无法可靠恢复",
+      "它会让所有工具免费",
+      "它自动连接所有用户线程",
+      "它禁止人工审批"
+    ],
+    "answer": "0",
+    "explanation": "内存检查点适合开发。生产需持久化实现、thread_id 隔离、保留策略和敏感数据访问控制。"
+  },
+  {
+    "type": "fill",
+    "question": "LangGraph 中可使用 ______ 暂停流程，等待用户审批后再用 Command(resume=...) 恢复。",
+    "answer": "interrupt",
+    "explanation": "interrupt 将审批请求暴露给调用方并暂停图执行，恢复时把用户决定传回节点。"
+  }
+]

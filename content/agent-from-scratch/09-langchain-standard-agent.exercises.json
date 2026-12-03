@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "LangChain create_agent 与 LangGraph 的关系，哪项正确？",
+    "options": [
+      "create_agent 基于 LangGraph 运行时构建标准工具调用 Agent",
+      "两者完全无关",
+      "create_agent 只是文本打印函数",
+      "LangGraph 不能处理状态"
+    ],
+    "answer": "0",
+    "explanation": "LangChain 提供标准抽象，LangGraph 提供图执行、状态和持久化能力。需要复杂控制时可组合或下沉到图。"
+  },
+  {
+    "type": "choice",
+    "question": "把工具函数交给 LangChain 后，业务权限检查应怎样处理？",
+    "options": [
+      "框架自动理解全部权限，可以删除",
+      "仍需在工具和业务层校验用户、资源和审批",
+      "只依赖 docstring",
+      "把用户 ID 交给模型随意填写"
+    ],
+    "answer": "1",
+    "explanation": "框架负责标准调用，不理解具体业务授权。工具描述和函数签名不能替代后端权限。"
+  },
+  {
+    "type": "fill",
+    "question": "LangChain 中可用 ______ 在标准 Agent 循环里加入摘要、重试、人工审批等横切能力。",
+    "answer": "中间件|middleware|Middleware",
+    "explanation": "中间件提供标准扩展点，但执行顺序、状态持久化和恢复流程仍需正确配置和测试。"
+  }
+]

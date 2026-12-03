@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "防止两个并发请求都买到最后一件库存，哪种做法可靠？",
+    "options": [
+      "Java synchronized 就能保护所有服务实例",
+      "UPDATE ... WHERE stock >= 需求量并检查影响行数，或合适数据库锁",
+      "前端禁用按钮",
+      "先 SELECT 后 UPDATE，不做任何同步"
+    ],
+    "answer": "1",
+    "explanation": "库存条件必须在数据库并发边界内验证，单实例 synchronized 无法保护多实例。"
+  },
+  {
+    "type": "choice",
+    "question": "为什么排序字段不能直接拼接用户输入？",
+    "options": [
+      "普通参数占位符不能安全表示 SQL 结构，应使用固定字段白名单映射",
+      "因为排序永远不需要",
+      "为了自动添加索引",
+      "因为 MySQL 不支持排序"
+    ],
+    "answer": "0",
+    "explanation": "参数化适合数据值，列名和排序方向属于 SQL 结构，应通过允许列表选择。"
+  },
+  {
+    "type": "fill",
+    "question": "分析 SQL 是否使用索引、扫描行数和访问方式，可使用 ______ 查看执行计划。",
+    "answer": "EXPLAIN|explain",
+    "explanation": "EXPLAIN 提供查询计划；EXPLAIN ANALYZE 可能实际执行语句，生产需谨慎。"
+  }
+]

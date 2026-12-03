@@ -1,0 +1,22 @@
+[
+  {
+    "type": "choice",
+    "question": "表达式 5 / 2 的结果是？",
+    "options": ["2.5", "2", "3", "编译错误"],
+    "answer": "1",
+    "explanation": "两个操作数都是 int，执行整数除法并舍弃小数。需要 2.5 时可写 5 / 2.0。"
+  },
+  {
+    "type": "choice",
+    "question": "把用户输入的字符串 '123' 转成 int，正确方法是？",
+    "options": ["(int) '123'", "Integer.parseInt(text)", "text.length()", "Double.valueOf(text).toString()"],
+    "answer": "1",
+    "explanation": "Integer.parseInt 将合法十进制字符串转为 int，非法内容会抛 NumberFormatException。"
+  },
+  {
+    "type": "fill",
+    "question": "精确金额可用 BigDecimal，简单项目也可用 long 保存整数 ______。",
+    "answer": "分",
+    "explanation": "整数分避免二进制浮点累计误差，显示时再格式化为元。"
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "type": "choice",
+    "question": "Stream 中 filter/map 只有遇到终止操作才执行，这称为？",
+    "options": ["惰性求值", "自动持久化", "类型擦除", "数据库事务"],
+    "answer": "0",
+    "explanation": "中间操作构建管道，终止操作触发遍历。findFirst 等还可能短路，因此副作用次数不能随意假设。"
+  },
+  {
+    "type": "choice",
+    "question": "需要把 List<List<String>> 展平成 List<String>，应使用？",
+    "options": ["flatMap(Collection::stream)", "map(String::length)", "reduce 不接受", "parallelStream 自动展平"],
+    "answer": "0",
+    "explanation": "flatMap 将每个内部集合的流元素合并到同一输出流；普通 map 只会得到流的流。"
+  },
+  {
+    "type": "fill",
+    "question": "Stream 终止后不能再次消费，否则通常会抛出 ______Exception。",
+    "answer": "IllegalState|IllegalStateException",
+    "explanation": "Stream 是一次性处理管道，需要再次处理时应从数据源重新创建 stream。"
+  }
+]

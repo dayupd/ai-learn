@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "QLoRA 的基本结构是什么？",
+    "options": [
+      "冻结的 4-bit 基座配合可训练 LoRA 参数",
+      "对全部参数进行 4-bit 梯度更新",
+      "只量化前端文本",
+      "不需要任何激活显存"
+    ],
+    "answer": "0",
+    "explanation": "量化降低冻结基座存储，LoRA 提供可训练参数。激活、logits、梯度和优化器仍需要显存。"
+  },
+  {
+    "type": "choice",
+    "question": "模型推理能加载到某张 GPU，是否意味着同模型 QLoRA 训练一定可行？",
+    "options": [
+      "是，显存构成完全相同",
+      "否，训练还涉及激活、梯度、优化器和临时缓冲，长序列尤其重要",
+      "是，只要 rank 大于 0",
+      "否，因为训练不能使用 GPU"
+    ],
+    "answer": "1",
+    "explanation": "训练和推理显存构成不同，必须测量峰值并调整 micro batch、序列和 checkpointing。"
+  },
+  {
+    "type": "fill",
+    "question": "Gradient checkpointing 通常用额外计算换取更低的 ______ 占用。",
+    "answer": "显存|内存",
+    "explanation": "它通过重算部分激活减少保存，通常降低显存但增加训练时间，需要同时评估速度。"
+  }
+]

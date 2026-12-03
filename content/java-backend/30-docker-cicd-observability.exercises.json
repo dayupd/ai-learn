@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "为什么 Prometheus 指标标签不应使用 userId、orderId 等无限值？",
+    "options": [
+      "会造成高基数，时间序列和存储快速膨胀",
+      "因为指标不能包含数字",
+      "为了让日志完全消失",
+      "因为 Prometheus 不支持字符串"
+    ],
+    "answer": "0",
+    "explanation": "指标使用有限维度，具体用户和订单 ID 放日志或 Trace，避免监控基数爆炸。"
+  },
+  {
+    "type": "choice",
+    "question": "关于生产回滚，哪项正确？",
+    "options": [
+      "只回滚代码，数据库和任务状态一定自动兼容",
+      "按发布清单回滚兼容制品，并检查迁移、消息契约和旧任务状态",
+      "使用 latest 就不需要版本",
+      "回滚不需要备份"
+    ],
+    "answer": "1",
+    "explanation": "回滚涉及代码、镜像、数据库、配置和在途任务，必须按兼容组合验证。"
+  },
+  {
+    "type": "fill",
+    "question": "跨服务定位请求路径和耗时，可使用 ______ 传播 trace context，并关联各服务 Span。",
+    "answer": "OpenTelemetry",
+    "explanation": "OpenTelemetry 统一 Trace/指标等遥测采集，配合服务间 trace context 传播定位跨服务问题。"
+  }
+]

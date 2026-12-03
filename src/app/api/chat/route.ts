@@ -1,3 +1,4 @@
+import { hasSectionTutor, lessonSections } from "@/lib/lesson-sections";
 import { getCurrentUser } from "@/lib/auth";
 import { askTutor, reserveQuota, refundQuota, AI_DAILY_LIMIT, isAiConfigured, type TutorMessage } from "@/lib/ai";
 import { prisma } from "@/lib/prisma";
@@ -11,6 +12,7 @@ type Body = {
   chapterSlug?: string;
   question?: string;
   excerpt?: string;
+  sectionId?: string;
   guided?: boolean;
   pdfPage?: { page: number; text: string };
   history?: TutorMessage[];
@@ -41,6 +43,7 @@ export async function POST(request: Request) {
   if (!body || typeof body !== "object" || typeof body.question !== "string") return jsonError("请求格式不对",400);
   const page = body.pdfPage;
   if (page !== undefined && (!page || !Number.isSafeInteger(page.page) || page.page < 1 || typeof page.text !== "string" || !page.text.trim() || page.text.length > 6000)) return jsonError("资料页无效",400);
+  if (body.sectionId !== undefined && (typeof body.sectionId !== "string" || page)) return jsonError("无效的知识点", 400);
   const question = body.question.trim();
   if (question.length === 0) return jsonError("问题不能为空", 400);
   if (question.length > 500) return jsonError("问题太长了，请控制在 500 字以内", 400);
@@ -56,24 +59,34 @@ export async function POST(request: Request) {
     }
     const chapter = await prisma.chapter.findFirst({
       where: { slug: body.chapterSlug, course: { slug: body.courseSlug } },
-      select: { title: true, content: true },
+      select: { title: true, content: true, order: true, course: {select:{title:true}} },
     });
     if (!chapter) return jsonError("找不到这个章节", 404);
     materialTitle = chapter.title;
     materialText = chapter.content;
+    if (body.sectionId !== undefined) {
+      if (!hasSectionTutor(body.courseSlug, chapter.order)) return jsonError("本章尚未开放知识点详解", 404);
+      const section = lessonSections(chapter.content).find(s => s.id === body.sectionId);
+      if (!section) return jsonError("找不到这个知识点", 404);
+      materialTitle = chapter.course.title + " / " + chapter.title + " / " + section.title;
+      materialText = section.text;
+    }
   }
 
   const date = await reserveQuota(user.id);
   if (!date) return jsonError(`今天的 ${AI_DAILY_LIMIT} 次额度用完了，明天再来`, 429);
 
+  // 详解比简答更长，追问时也要保留完整讲解，避免截断题目或推理过程。
+  const historyLimit = body.sectionId !== undefined ? 6000 : 2000;
   const history = Array.isArray(body.history) ? body.history.slice(-6).filter(
     turn => turn && (turn.role === "user" || turn.role === "assistant") && typeof turn.content === "string"
-  ).map(turn => ({ role: turn.role, content: turn.content.slice(0, 2000) })) : [];
+  ).map(turn => ({ role: turn.role, content: turn.content.slice(0, historyLimit) })) : [];
 
   let upstream: Response;
   try {
     upstream = await askTutor({
-      guided: body.guided === true,
+      detail: body.sectionId !== undefined,
+      guided: body.sectionId === undefined && body.guided === true,
       chapterTitle: materialTitle, chapterContent: materialText, history, question: !page && typeof body.excerpt === "string" ? "学生选中的段落："+body.excerpt.slice(0,450)+"\n问题："+question : question,
     });
   } catch {

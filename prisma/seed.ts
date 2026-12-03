@@ -93,10 +93,10 @@ const courseMeta = [
   },
   {
     slug: "agent-from-scratch",
-    title: "从零手写 Agent",
-    description: "不依赖任何框架，用两百行 TypeScript 写一个会自己调工具的 Agent 循环。",
+    title: "AI Agent 工程实战",
+    description: "从手写 Agent Loop 到工具、RAG、MCP、LangChain/LangGraph、评估、安全与生产部署，完成可审计的研究与任务执行 Agent。",
     level: "进阶",
-    minutes: 120,
+    minutes: 2700,
   },
   {
     slug: "cpp-basics",
@@ -139,6 +139,20 @@ const courseMeta = [
     description: "从数据拆分、监督学习和评估，到 Pipeline、PyTorch 与可复现项目，建立严谨的机器学习工作流。",
     level: "进阶",
     minutes: 2100,
+  },
+  {
+    slug: "ai-fullstack",
+    title: "AI 全栈工程实战",
+    description: "贯穿 React/Next.js、LoRA/QLoRA/DPO、vLLM、FastAPI、Docker/Kubernetes、评估与高可用，完成垂直领域知识助手。",
+    level: "进阶",
+    minutes: 3600,
+  },
+  {
+    slug: "java-backend",
+    title: "Java 零基础到后端工程实战",
+    description: "从 JDK、语法、面向对象和集合，到 JVM、并发、Spring Boot、MySQL、中间件与云原生，完成订单库存后端。",
+    level: "入门到进阶",
+    minutes: 4800,
   },
 ];
 

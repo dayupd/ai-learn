@@ -1,0 +1,22 @@
+[
+  {
+    "type": "choice",
+    "question": "比较两个字符串内容是否相同，应使用？",
+    "options": ["==", "equals", "compareTo 一定返回 true", "isEmpty"],
+    "answer": "1",
+    "explanation": "String 的 == 比较引用是否相同，equals 比较字符内容。可能为 null 时可使用常量.equals(variable)。"
+  },
+  {
+    "type": "choice",
+    "question": "for (int i = 0; i < 5; i++) 中 i 会取得哪些值？",
+    "options": ["1 到 5", "0 到 5", "0 到 4", "只有 5"],
+    "answer": "2",
+    "explanation": "从 0 开始，条件 i<5，因此为 0、1、2、3、4。"
+  },
+  {
+    "type": "fill",
+    "question": "在循环中，______ 跳过本轮剩余代码并进入下一轮，break 则结束当前循环。",
+    "answer": "continue",
+    "explanation": "continue 与 break 都只作用于当前循环层，复杂嵌套可提取方法提高可读性。"
+  }
+]

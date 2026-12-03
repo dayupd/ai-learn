@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "为什么不建议直接把数据库 Entity 作为 API 响应？",
+    "options": [
+      "可能暴露内部字段、关系和序列化细节，API 应使用明确响应 DTO",
+      "因为 Spring 不支持对象",
+      "为了自动增加数据库行",
+      "因为 DTO 能替代权限"
+    ],
+    "answer": "0",
+    "explanation": "响应 DTO 明确公开字段和兼容边界，避免 Entity 变化或敏感字段无意泄露。"
+  },
+  {
+    "type": "choice",
+    "question": "用户已登录但尝试读取他人订单，服务端应怎样处理？",
+    "options": [
+      "只要登录就返回",
+      "验证订单所有者，按策略返回 403 或 404",
+      "返回 201",
+      "让客户端决定是否有权限"
+    ],
+    "answer": "1",
+    "explanation": "认证不等于对象授权。每个资源查询和修改都需检查当前用户与资源关系。"
+  },
+  {
+    "type": "fill",
+    "question": "创建订单接口可用 ______-Key 请求头或等价机制，与数据库唯一约束一起防止重复下单。",
+    "answer": "Idempotency|Idempotency-Key|Idempotency Key",
+    "explanation": "幂等键标识一次业务创建，重复请求返回首次结果；唯一约束提供最后防线。"
+  }
+]

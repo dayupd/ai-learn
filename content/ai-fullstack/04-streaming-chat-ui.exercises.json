@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "为什么不能对每个网络 chunk 直接 JSON.parse？",
+    "options": [
+      "一个 JSON 或 SSE 事件可能跨多个 chunk，需要先缓冲到完整边界",
+      "因为 JSON 不能包含中文",
+      "因为流只能传文本一个字符",
+      "为了自动重试"
+    ],
+    "answer": "0",
+    "explanation": "网络分块由传输决定，不等于业务消息。TextDecoder 处理字节边界，事件解析还需按行或协议帧缓冲。"
+  },
+  {
+    "type": "choice",
+    "question": "用户切换会话后，旧请求仍返回 delta，正确处理是？",
+    "options": [
+      "直接追加到当前新会话",
+      "用 requestId、conversationId 和消息 ID 检查并丢弃或写入原任务，不误更新新会话",
+      "把所有消息状态改成成功",
+      "自动重复创建业务动作"
+    ],
+    "answer": "1",
+    "explanation": "异步响应必须绑定原始任务和消息，避免跨会话串数据。取消和状态检查共同保证一致性。"
+  },
+  {
+    "type": "fill",
+    "question": "前端通常使用 ______ 中止 fetch，后端还需把取消传播到上游推理。",
+    "answer": "AbortController",
+    "explanation": "AbortController 可终止浏览器请求；要释放 GPU，后端路由和推理服务也必须停止上游生成。"
+  }
+]

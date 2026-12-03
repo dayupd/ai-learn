@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "try-with-resources 的主要价值是什么？",
+    "options": [
+      "自动关闭 AutoCloseable 资源，包括异常路径",
+      "自动重试所有异常",
+      "把 IOException 变成成功",
+      "禁止文件读取"
+    ],
+    "answer": "0",
+    "explanation": "资源在进入时创建，离开作用域自动关闭，比手写 finally 更不易遗漏。"
+  },
+  {
+    "type": "choice",
+    "question": "捕获 IOException 后需要补充文件上下文并继续抛出，正确做法是？",
+    "options": [
+      "只 print 后返回成功",
+      "抛出带安全上下文的新异常，并把原异常作为 cause",
+      "使用空 catch",
+      "删除所有堆栈信息"
+    ],
+    "answer": "1",
+    "explanation": "异常链保留根因，新异常提供业务上下文。敏感路径应脱敏，不能静默吞掉。"
+  },
+  {
+    "type": "fill",
+    "question": "NullPointerException 和 IllegalArgumentException 都属于 ______ 异常。",
+    "answer": "Unchecked|非受检|运行时",
+    "explanation": "它们属于 RuntimeException 体系，不要求方法 throws 声明，但仍需通过输入校验和清晰契约预防。"
+  }
+]

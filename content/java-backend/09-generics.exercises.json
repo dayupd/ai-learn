@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "List<Integer> 能否直接赋值给 List<Number>？",
+    "options": [
+      "可以，Integer 是 Number 子类",
+      "不可以，泛型默认不协变，否则可能破坏列表元素类型",
+      "可以，只要运行时不报错",
+      "只有空列表才可以"
+    ],
+    "answer": "1",
+    "explanation": "泛型容器不自动协变。需要读取 Number 生产者时可使用 List<? extends Number>。"
+  },
+  {
+    "type": "choice",
+    "question": "PECS 中 Consumer Super 适合哪种场景？",
+    "options": [
+      "主要向目标集合写入数据，使用 ? super T",
+      "只读取生产数据时使用 ? super T",
+      "创建泛型数组",
+      "删除所有泛型"
+    ],
+    "answer": "0",
+    "explanation": "消费者接收 T 或其父类型容器可安全写入 T；生产者读取通常用 extends。"
+  },
+  {
+    "type": "fill",
+    "question": "Java 泛型在编译后许多类型参数会被 ______，因此不能直接 new T[] 或检查 List<String> 的运行时类型。",
+    "answer": "擦除",
+    "explanation": "类型擦除使泛型主要提供编译期安全，运行时参数化类型信息与 C++ 模板实例化不同。"
+  }
+]

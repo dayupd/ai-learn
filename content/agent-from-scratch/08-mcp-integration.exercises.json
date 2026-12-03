@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "MCP 在 Agent 架构中的主要作用是什么？",
+    "options": [
+      "标准化 Agent 应用发现和调用外部工具、资源的方式",
+      "自动证明所有第三方 Server 安全",
+      "替代模型进行所有业务授权",
+      "自动完成多 Agent 任务分工"
+    ],
+    "answer": "0",
+    "explanation": "MCP 标准化连接能力，但 Host 仍需负责权限、审批、结果校验、预算和可靠性。"
+  },
+  {
+    "type": "choice",
+    "question": "为什么 Host 和 MCP Server 两侧都需要校验输入？",
+    "options": [
+      "任一侧都可能配置错误或不可信，边界校验不能相互替代",
+      "为了增加 Token",
+      "因为 MCP 不支持 Schema",
+      "为了跳过权限检查"
+    ],
+    "answer": "0",
+    "explanation": "Host 不能假设 Server 正确，Server 也不能信任调用方。防御性校验和错误分类应在各自边界执行。"
+  },
+  {
+    "type": "fill",
+    "question": "调用敏感 MCP 工具前，应展示参数并获得用户 ______，同时记录审计信息。",
+    "answer": "批准|同意|确认",
+    "explanation": "工具可发现不等于可执行。高风险写操作需要明确同意、最小权限和可追踪审批。"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "Account second = first 后，second.deposit(100) 对 first 有什么影响？",
+    "options": [
+      "没有影响，因为自动深拷贝",
+      "first 指向同一对象，因此能看到余额变化",
+      "编译错误，账户不能存款",
+      "first 自动变成 null"
+    ],
+    "answer": "1",
+    "explanation": "second = first 只复制引用值，两个变量指向同一对象，不是创建独立账户。"
+  },
+  {
+    "type": "choice",
+    "question": "为什么重写 equals 时通常也要重写 hashCode？",
+    "options": [
+      "保证相等对象有相同哈希，满足 HashSet/HashMap 契约",
+      "为了让对象自动不可变",
+      "为了替代所有构造器",
+      "为了让 == 比较内容"
+    ],
+    "answer": "0",
+    "explanation": "相等对象若哈希不同，哈希集合和映射可能无法正确查找。参与字段最好稳定不可变。"
+  },
+  {
+    "type": "fill",
+    "question": "在构造器 this.isbn = isbn 中，______ 表示当前正在初始化的对象。",
+    "answer": "this",
+    "explanation": "this 指向当前实例，可区分同名字段与参数，也可用 this(...) 调用同类其他构造器。"
+  }
+]

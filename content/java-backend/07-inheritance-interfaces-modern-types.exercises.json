@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "在重写父类或接口方法时添加 @Override 的主要价值是？",
+    "options": [
+      "让编译器检查签名，避免把重写误写成重载或新方法",
+      "自动提高性能",
+      "自动完成事务",
+      "禁止所有继承"
+    ],
+    "answer": "0",
+    "explanation": "@Override 能在签名、返回类型等不符合规则时尽早报错，是多态代码的重要检查。"
+  },
+  {
+    "type": "choice",
+    "question": "Order 需要使用 PaymentMethod 完成支付，通常更合适的是？",
+    "options": [
+      "Order 继承 PaymentMethod",
+      "Order 通过组合持有 PaymentMethod 接口",
+      "把所有支付代码复制到 Order",
+      "让 Order 变成 record 就能解决"
+    ],
+    "answer": "1",
+    "explanation": "订单使用支付能力，不是支付方式的一种。组合和接口注入更易替换和测试。"
+  },
+  {
+    "type": "fill",
+    "question": "Java 的 ______ 类型适合表达不可变数据载体，会自动生成访问器、equals/hashCode/toString 等。",
+    "answer": "record|记录",
+    "explanation": "record 减少值对象样板，但对内部可变集合仍是浅不可变，需要防御性复制。"
+  }
+]

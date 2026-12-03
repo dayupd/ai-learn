@@ -1,0 +1,22 @@
+[
+  {
+    "type": "choice",
+    "question": "int[] values = {10, 20, 30} 的合法最后一个下标是？",
+    "options": ["3", "2", "values.length", "-1"],
+    "answer": "1",
+    "explanation": "数组下标从 0 开始，最后一个为 values.length - 1，即 2。"
+  },
+  {
+    "type": "choice",
+    "question": "执行 for (int value : values) { value += 5; } 后，原数组通常会怎样？",
+    "options": ["每个元素都加 5", "不变，因为修改的是循环变量副本", "数组被删除", "编译器自动排序"],
+    "answer": "1",
+    "explanation": "增强 for 中基本类型 value 是当前元素的值副本。需要按下标写 values[index] += 5 才能修改数组。"
+  },
+  {
+    "type": "fill",
+    "question": "频繁拼接大量字符串时，可使用 ______ 减少重复创建中间字符串。",
+    "answer": "StringBuilder",
+    "explanation": "StringBuilder 适合单线程可变字符串构建，完成后用 toString 得到结果。"
+  }
+]

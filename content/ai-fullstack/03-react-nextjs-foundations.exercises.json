@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "为什么流式消息需要稳定 id，不能只用数组下标标识？",
+    "options": [
+      "插入、删除或重排后下标会变化，可能更新到错误消息",
+      "id 可以自动加密内容",
+      "下标不能显示文字",
+      "因为 React 不支持数组"
+    ],
+    "answer": "0",
+    "explanation": "稳定 ID 保证流式更新、错误重试和会话切换作用于正确消息，避免把新 token 追加到别的回复。"
+  },
+  {
+    "type": "choice",
+    "question": "对于由 messages 计算出的排序结果，推荐做法是？",
+    "options": [
+      "直接在渲染中派生计算，必要时 useMemo",
+      "总是再用一个 State 和 Effect 保存",
+      "写入 API Key",
+      "放在 Server Secret 中"
+    ],
+    "answer": "0",
+    "explanation": "派生数据不必重复保存，否则两份状态可能失同步。Effect 应用于与外部系统同步，而不是所有计算。"
+  },
+  {
+    "type": "fill",
+    "question": "模型 API Key 和数据库凭据只能保存在 ______ 端，不能打包进 Client Component。",
+    "answer": "服务|server|服务端|服务器",
+    "explanation": "客户端代码和环境变量最终可能被浏览器访问，密钥应由 Next.js 服务端或后端网关保管。"
+  }
+]

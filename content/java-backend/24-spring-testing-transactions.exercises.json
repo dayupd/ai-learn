@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "为什么 @Transactional 方法被同类另一个方法 this.inner() 调用时可能不按预期生效？",
+    "options": [
+      "Spring 默认通过代理实现事务，自调用可能绕过代理",
+      "因为 inner 方法不能有事务",
+      "因为 MySQL 不支持事务",
+      "因为所有事务都必须 REQUIRES_NEW"
+    ],
+    "answer": "0",
+    "explanation": "自调用绕过代理拦截，应重新拆分 Bean 或由外层明确建立事务，不能只看注解存在。"
+  },
+  {
+    "type": "choice",
+    "question": "为什么创建订单事务中不应直接发送邮件或调用支付？",
+    "options": [
+      "数据库回滚不能撤销外部副作用，且慢调用会延长连接与锁占用",
+      "因为 Spring 不支持邮件",
+      "因为支付一定免费",
+      "为了让所有事务更长"
+    ],
+    "answer": "0",
+    "explanation": "跨系统一致性需要 Outbox、幂等、状态和对账，数据库事务本身无法回滚外部动作。"
+  },
+  {
+    "type": "fill",
+    "question": "Spring 集成测试可使用 ______ 启动真实 MySQL 容器，验证 SQL、约束和事务。",
+    "answer": "Testcontainers",
+    "explanation": "Testcontainers 提供独立受控数据库实例，减少 H2 与生产 MySQL 方言和锁行为差异。"
+  }
+]

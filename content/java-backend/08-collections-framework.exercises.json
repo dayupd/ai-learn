@@ -1,0 +1,27 @@
+[
+  {
+    "type": "choice",
+    "question": "需要保存唯一课程成员并防止重复，应优先使用？",
+    "options": ["Set", "List", "数组下标", "StringBuilder"],
+    "answer": "0",
+    "explanation": "Set 表达唯一成员，HashSet 依赖正确 equals/hashCode；需要排序时可考虑 TreeSet。"
+  },
+  {
+    "type": "choice",
+    "question": "在增强 for 遍历集合时直接调用集合 remove，可能产生什么？",
+    "options": [
+      "ConcurrentModificationException 或不可预测遍历行为",
+      "自动安全删除",
+      "集合自动变成 TreeSet",
+      "JVM 自动扩容"
+    ],
+    "answer": "0",
+    "explanation": "应使用 Iterator.remove 或 removeIf，避免绕过迭代器修改集合结构。"
+  },
+  {
+    "type": "fill",
+    "question": "HashSet 和 HashMap 的自定义键需要同时正确实现 equals 和 ______。",
+    "answer": "hashCode",
+    "explanation": "二者必须满足相等对象哈希相同，且对象作为键后不要修改参与计算的字段。"
+  }
+]

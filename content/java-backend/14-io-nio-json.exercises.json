@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "为什么 Files.readString/writeString 应明确 StandardCharsets.UTF_8？",
+    "options": [
+      "避免不同操作系统默认编码不同造成乱码",
+      "为了让 JSON 自动加密",
+      "为了自动创建数据库",
+      "为了禁止所有中文"
+    ],
+    "answer": "0",
+    "explanation": "显式编码让 Windows、Linux 和 CI 行为一致，是文件与网络文本处理的基本要求。"
+  },
+  {
+    "type": "choice",
+    "question": "加载已有账本 JSON 时发现损坏，合理行为是？",
+    "options": [
+      "静默当空账本并覆盖",
+      "报告损坏并停止，保留原文件供修复或恢复",
+      "随机生成记录",
+      "把 JSON 当 Java 代码执行"
+    ],
+    "answer": "1",
+    "explanation": "损坏被当空数据会导致旧账本被覆盖。应区分首次不存在与格式损坏。"
+  },
+  {
+    "type": "fill",
+    "question": "保存时可先写同目录临时文件，再用 Files.move 的 ______ 选项替换正式文件；不支持时明确回退。",
+    "answer": "ATOMIC_MOVE|原子移动",
+    "explanation": "ATOMIC_MOVE 在支持的文件系统上减少半份文件风险，不支持时捕获 AtomicMoveNotSupportedException 并采用明确回退。"
+  }
+]

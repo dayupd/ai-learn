@@ -6,6 +6,11 @@ import rehypeHighlight from "rehype-highlight";
 import "highlight.js/styles/github.css";
 import ExerciseList from "@/components/exercise-list";
 
+import SectionTutor from "@/components/section-tutor";
+import { hasSectionTutor, lessonSections } from "@/lib/lesson-sections";
+import { engineeringExample } from "@/lib/engineering-lesson-examples";
+import { previewLessons, type PreviewLesson } from "@/lib/lesson-examples";
+import { isAiConfigured } from "@/lib/ai";
 import CodeBlock from "@/components/code-block";
 import { getCurrentUser } from "@/lib/auth";
 
@@ -16,13 +21,13 @@ export const dynamic = "force-dynamic";
 
 type HeadingProps = { children?: React.ReactNode };
 
-function makeHeading(level: 2 | 3) {
+function makeHeading(level: 2 | 3, tutor?: { examples: Record<string, PreviewLesson | undefined>; course:string; chapter: string; identity: string; configured: boolean; loggedIn: boolean }) {
   const Tag = (level === 2 ? "h2" : "h3") as "h2" | "h3";
   return function Heading({ children }: HeadingProps) {
     const id = slugifyHeading(flattenText(children));
     return (
       <Tag id={id} className="scroll-mt-24">
-        {children}
+        {children}{tutor && (tutor.configured || tutor.examples[id]) && <SectionTutor key={tutor.identity+tutor.chapter+id} course={tutor.course} chapter={tutor.chapter} identity={tutor.identity} configured={tutor.configured} loggedIn={tutor.loggedIn} id={id} title={flattenText(children)} example={tutor.configured ? undefined : tutor.examples[id]} />}
       </Tag>
     );
   };
@@ -82,6 +87,17 @@ export default async function ChapterPage({
     }
   }
 
+  const enabled = hasSectionTutor(slug, chapter.order);
+  const configured = isAiConfigured();
+  const examples: Record<string, PreviewLesson | undefined> = {};
+  if (enabled) {
+    for (const section of lessonSections(chapter.content)) {
+      examples[section.id] = configured ? undefined : slug === "llm-basics"
+        ? previewLessons[chapter.slug]?.[section.id]
+        : engineeringExample(section);
+    }
+  }
+  const detail = enabled ? {examples, course:slug, chapter:chapter.slug, identity:user?.id ?? "guest", configured, loggedIn:Boolean(user)} : undefined;
   const tutorUrl = "/courses/"+course.slug+"/"+chapter.slug+"/tutor";
 
   const doneCount = exercises.length
@@ -139,9 +155,8 @@ export default async function ChapterPage({
             remarkPlugins={[remarkGfm]}
             rehypePlugins={[rehypeHighlight]}
             components={{
-              ...(slug === "llm-basics" ? {p: ({children}: HeadingProps) => <p className="study-paragraph">{children} <Link className="study-ask" href={{pathname:tutorUrl,query:{mode:"explain",excerpt:flattenText(children).slice(0,450)}}}>这段没懂</Link></p>} : {}),
-              h2: makeHeading(2),
-              h3: makeHeading(3),
+              h2: makeHeading(2, detail),
+              h3: makeHeading(3, detail),
               pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
             }}
           >

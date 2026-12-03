@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "Release Manifest 的核心价值是什么？",
+    "options": [
+      "记录代码、镜像、模型、数据、配置和评估报告的完整版本组合",
+      "只记录前端颜色",
+      "把生产密钥保存为公开文本",
+      "让所有模型共用 latest"
+    ],
+    "answer": "0",
+    "explanation": "完整 Manifest 让发布可追踪、可复现、可回滚，避免代码与模型版本不兼容。"
+  },
+  {
+    "type": "choice",
+    "question": "为什么不可信 fork PR 不应获得生产部署密钥？",
+    "options": [
+      "PR 代码可能被恶意修改并读取或滥用密钥，部署需受保护环境",
+      "因为 PR 不能运行测试",
+      "为了加快所有部署",
+      "因为 GitHub 不支持日志"
+    ],
+    "answer": "0",
+    "explanation": "CI 执行的是提交中的代码，生产权限必须隔离。使用最小权限、OIDC、受保护环境与人工批准。"
+  },
+  {
+    "type": "fill",
+    "question": "生产镜像和模型制品应使用不可变标签或 ______，避免 latest 被覆盖后无法追踪。",
+    "answer": "digest|哈希",
+    "explanation": "digest/哈希能唯一标识制品，支持审计和可靠回滚。"
+  }
+]

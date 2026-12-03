@@ -1,0 +1,27 @@
+[
+  {
+    "type": "choice",
+    "question": "HelloJava.java 编译后，正确运行命令是？",
+    "options": ["javac HelloJava", "java HelloJava", "java HelloJava.class", "run HelloJava.java"],
+    "answer": "1",
+    "explanation": "javac HelloJava.java 编译源文件，java HelloJava 使用类名运行，不写 .class 后缀。"
+  },
+  {
+    "type": "choice",
+    "question": "JDK、JRE、JVM 的关系，哪项正确？",
+    "options": [
+      "JDK 提供开发工具，JVM 执行字节码",
+      "IDE 就是 JVM",
+      "JRE 负责编写代码",
+      "javac 是数据库"
+    ],
+    "answer": "0",
+    "explanation": "JDK 包含开发和运行工具，JVM 负责执行字节码；IDE 是开发辅助工具。"
+  },
+  {
+    "type": "fill",
+    "question": "包含 public class HelloJava 的源文件名必须是 ______.java。",
+    "answer": "HelloJava",
+    "explanation": "公开类名与源文件名必须一致，大小写也要一致。"
+  }
+]

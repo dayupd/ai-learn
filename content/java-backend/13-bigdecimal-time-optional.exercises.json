@@ -1,0 +1,27 @@
+[
+  {
+    "type": "choice",
+    "question": "BigDecimal('1.0') 与 BigDecimal('1.00') 的比较，哪项正确？",
+    "options": [
+      "equals 为 false，compareTo 为 0",
+      "equals 和 compareTo 都表示不相等",
+      "equals 一定为 true 且 scale 相同",
+      "compareTo 一定抛出异常"
+    ],
+    "answer": "0",
+    "explanation": "equals 同时考虑 scale，compareTo 比较数值。金额比较应明确采用哪种语义。"
+  },
+  {
+    "type": "choice",
+    "question": "跨服务保存一个全球唯一事件时刻，通常优先使用？",
+    "options": ["Instant 或明确带偏移的时间", "LocalDate", "不带时区的本地时间字符串", "StringBuilder"],
+    "answer": "0",
+    "explanation": "Instant 表示时间线上的时刻，展示时再转时区；LocalDateTime 没有时区信息。"
+  },
+  {
+    "type": "fill",
+    "question": "若创建默认值有昂贵计算或副作用，应使用 Optional.______ 而不是 orElse。",
+    "answer": "orElseGet",
+    "explanation": "orElseGet 接收 Supplier，只在 Optional 为空时执行；orElse 参数会先求值。"
+  }
+]

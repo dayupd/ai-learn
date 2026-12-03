@@ -1,0 +1,32 @@
+[
+  {
+    "type": "choice",
+    "question": "Maven 中 mvn package 与 mvn install 的区别是？",
+    "options": [
+      "package 生成制品，install 还会安装到本地 Maven 仓库",
+      "两者都只编译一个 Java 文件",
+      "install 会自动部署生产",
+      "package 会删除所有源码"
+    ],
+    "answer": "0",
+    "explanation": "package 通常生成 JAR，install 在生命周期中进一步安装到本地仓库，deploy 才面向远端仓库。"
+  },
+  {
+    "type": "choice",
+    "question": "Maven Wrapper 的主要价值是？",
+    "options": [
+      "让团队和 CI 使用一致的 Maven 版本与构建入口",
+      "自动解决所有依赖冲突",
+      "替代 Git",
+      "自动提交生产密钥"
+    ],
+    "answer": "0",
+    "explanation": "Wrapper 减少本机 Maven 版本差异，相关脚本和配置应随项目提交。"
+  },
+  {
+    "type": "fill",
+    "question": "Maven 构建目录 ______ 不应提交 Git，应由源码和 POM 重新生成。",
+    "answer": "target",
+    "explanation": "target 包含编译和打包产物，不是源代码。需要保存正式制品时使用制品仓库。"
+  }
+]
