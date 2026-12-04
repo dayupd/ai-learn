@@ -27,7 +27,7 @@ function makeHeading(level: 2 | 3, tutor?: { examples: Record<string, PreviewLes
     const id = slugifyHeading(flattenText(children));
     return (
       <Tag id={id} className="scroll-mt-24">
-        {children}{tutor && (tutor.configured || tutor.examples[id]) && <SectionTutor key={tutor.identity+tutor.chapter+id} course={tutor.course} chapter={tutor.chapter} identity={tutor.identity} configured={tutor.configured} loggedIn={tutor.loggedIn} id={id} title={flattenText(children)} example={tutor.configured ? undefined : tutor.examples[id]} />}
+        {children}{tutor && Object.hasOwn(tutor.examples, id) && (tutor.configured || tutor.examples[id]) && <SectionTutor key={tutor.identity+tutor.chapter+id} course={tutor.course} chapter={tutor.chapter} identity={tutor.identity} configured={tutor.configured} loggedIn={tutor.loggedIn} id={id} title={flattenText(children)} example={tutor.configured ? undefined : tutor.examples[id]} />}
       </Tag>
     );
   };
